@@ -1,0 +1,22 @@
+Stream Control - OBS PC helper
+==============================
+Lets the Stream Control phone app HIDE (close) the Program projector windows it opened.
+OBS itself cannot close a projector when an app asks, so this adds a small OBS script that can.
+
+Install (once, on the PC that runs OBS):
+  1. Unzip this folder anywhere.
+  2. Double-click "Install OBS Remote helper.cmd".
+     If OBS is open it asks to close it, adds the script, and opens OBS again.
+  3. On the phone: Screens tab > Refresh. A "Hide projectors" button appears.
+
+Safe to run again. It keeps a backup of each scene collection file (*.json.before-obsremote).
+To remove: OBS > Tools > Scripts, select obs-remote-projectors.lua, press the minus button.
+
+Open OBS from the phone (optional):
+  1. Double-click "Start PC helper". A window opens; keep it open (minimise it).
+     If Windows asks to allow it through the firewall, press Allow (Private networks).
+  2. When OBS is closed, the phone app shows an "Open OBS" button. Press it: OBS opens
+     on this PC and the app connects when it is ready.
+  To have it ready every time: double-click "Start PC helper with Windows" once.
+  Stop that: Win+R > shell:startup > delete "Stream Control PC helper".
+  It only ever opens OBS or vMix (port 8098); the phone cannot run anything else.

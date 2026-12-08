@@ -1,0 +1,19 @@
+# Build output and IDE files
+build/
+.gradle/
+.kotlin/
+.idea/
+*.iml
+local.properties
+
+# Signing: never publish the key or its passwords
+signing/*
+!signing/keystore.properties.example
+*.keystore
+*.jks
+
+# Release files are published on the Releases page, not in the source
+*.apk
+*.aab
+*.zip
+*.rar
