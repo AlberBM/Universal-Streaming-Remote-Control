@@ -65,6 +65,11 @@ object AppLang {
 private class Change(val version: String, val en: List<String>, val ar: List<String>)
 
 private val CHANGES = listOf(
+    Change("2.3",
+        listOf("vMix pictures on another PC: the PC helper now lets the phone through Windows Firewall by itself (Windows asks once, press Yes). Before, the firewall could block the pictures even with the helper running.",
+            "The helper window shows a test address to open in the phone's browser."),
+        listOf("صور vMix على كمبيوتر آخر: أداة الكمبيوتر تسمح الآن للموبايل في الجدار الناري لويندوز وحدها (يسأل ويندوز مرة واحدة، اضغط Yes). قبل ذلك كان الجدار الناري قد يمنع الصور حتى مع تشغيل الأداة.",
+            "نافذة الأداة تعرض عنوان اختبار تفتحه في متصفح الموبايل.")),
     Change("2.2",
         listOf("New download page: github.com/AlberBM/Universal-Streaming-Remote-Control/releases (updates and PC helpers come from there).",
             "Open vMix from the phone now opens the vMix preset you used last (needs the newest PC helper)."),
@@ -308,7 +313,7 @@ private val VMIX_STEPS = listOf(
         "Under the newest version download OBS-Remote-vMix-Picture-Helper.zip." to "تحت أحدث إصدار نزّل OBS-Remote-vMix-Picture-Helper.zip.",
         "Right-click the zip > Extract All > Extract." to "اضغط بالزر الأيمن على الملف > Extract All > Extract.",
         "Double-click \"Start vMix picture helper\". If Windows protects it: More info > Run anyway." to "اضغط مرتين على \"Start vMix picture helper\". لو ظهر تحذير ويندوز: More info ثم Run anyway.",
-        "If Windows asks about the firewall, press Allow. Keep its window open (minimised is fine)." to "لو سأل ويندوز عن الجدار الناري اضغط Allow. اترك نافذته مفتوحة (يمكن تصغيرها).",
+        "The first time, Windows asks to let the helper through the firewall: press Yes. Keep its window open (minimised is fine)." to "في المرة الأولى يسأل ويندوز عن السماح للأداة في الجدار الناري: اضغط Yes. اترك نافذته مفتوحة (يمكن تصغيرها).",
         "Pictures appear on the phone within a few seconds." to "تظهر الصور على الموبايل خلال ثوانٍ.",
         "To start it with Windows: double-click \"Start with Windows\" in the same folder once." to "ليبدأ مع ويندوز: اضغط مرتين على \"Start with Windows\" في نفس المجلد مرة واحدة.",
         "The helper also lets the phone open vMix: when vMix is closed, the start screen shows an \"Open vMix\" button." to "الأداة تسمح أيضاً بفتح vMix من الموبايل: لو vMix مغلق، يظهر في شاشة البداية زر \"افتح vMix\".")),
@@ -331,6 +336,7 @@ private val VMIX_STEPS = listOf(
     Step("If something is wrong" to "لو حدثت مشكلة", listOf(
         "vMix not found: same Wi-Fi? vMix open? Allowed through the Windows firewall?" to "لم يُعثر على vMix: نفس الواي فاي؟ vMix مفتوح؟ مسموح له في الجدار الناري لويندوز؟",
         "\"No picture\": start the vMix picture helper on the vMix PC (step 3)." to "\"لا توجد صورة\": شغّل أداة صور vMix على كمبيوتر vMix (الخطوة 3).",
+        "Helper running but still no picture? Its window shows a test address: open it in the phone's browser. If it does not open, close the helper, start it again and press Yes for the firewall." to "الأداة شغالة ولا توجد صورة؟ نافذتها تعرض عنوان اختبار: افتحه في متصفح الموبايل. لو لم يفتح، أغلق الأداة وشغّلها مرة أخرى واضغط Yes للجدار الناري.",
         "Updates: About tab > Check for updates." to "التحديثات: تبويب حول > ابحث عن تحديثات.")),
 )
 

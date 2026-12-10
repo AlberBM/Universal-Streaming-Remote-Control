@@ -3,7 +3,7 @@
 # snapshot of an input (vMix's own SnapshotInput command), makes it small and sends it
 # to the phone app. Nothing is installed; close this window to stop it.
 #
-#   GET /ping                    -> "obs-remote-vmix-helper 5"
+#   GET /ping                    -> "obs-remote-vmix-helper 6"
 #   GET /apps                    -> pc|NAME, then obs|installed|open and vmix|installed|open (1 or 0)
 #   GET /open?app=obs (or vmix)  -> opens OBS or vMix on this PC (only these two programs);
 #                                   vMix opens with the preset that was used last
@@ -202,7 +202,7 @@ $handler = {
             }
         }
         if ($path -eq "/ping") {
-            Send $stream 200 "text/plain" ([System.Text.Encoding]::ASCII.GetBytes("obs-remote-vmix-helper 5"))
+            Send $stream 200 "text/plain" ([System.Text.Encoding]::ASCII.GetBytes("obs-remote-vmix-helper 6"))
             return 0
         } elseif ($path -eq "/apps") {
             # which of the two programs this PC has, and whether each is open now
@@ -313,6 +313,49 @@ $handler = {
     }
 }
 
+# ---- Windows Firewall: let the phone reach this helper ----------------------------------
+# Adds one rule, "Stream Control helper" (TCP $Port in, all networks). Windows asks for
+# permission once; later starts find the rule and ask nothing.
+function Invoke-Admin([string]$command) {
+    $encoded = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($command))
+    try {
+        Start-Process powershell -Verb RunAs -WindowStyle Hidden -Wait -ArgumentList "-NoProfile -ExecutionPolicy Bypass -EncodedCommand $encoded"
+        return $true
+    } catch { return $false }   # the person pressed No
+}
+if (Get-Command Get-NetFirewallRule -ErrorAction SilentlyContinue) {
+    $fwName = "Stream Control helper"
+    $hasRule = { [bool](Get-NetFirewallRule -DisplayName $fwName -ErrorAction SilentlyContinue | Where-Object { $_.Enabled -eq "True" -and $_.Action -eq "Allow" }) }
+    if (-not (& $hasRule)) {
+        Write-Host ""
+        Write-Host " Allowing the phone through Windows Firewall (port $Port)." -ForegroundColor Yellow
+        Write-Host " Windows will ask for permission once: press Yes." -ForegroundColor Yellow
+        [void](Invoke-Admin ("Remove-NetFirewallRule -DisplayName '$fwName' -ErrorAction SilentlyContinue; " +
+            "New-NetFirewallRule -DisplayName '$fwName' -Description 'Lets the Stream Control phone app reach the PC helper (pictures, open OBS/vMix).' " +
+            "-Direction Inbound -Protocol TCP -LocalPort $Port -Action Allow -Profile Any | Out-Null"))
+        if (& $hasRule) { Write-Host " Done: the phone can reach this PC." -ForegroundColor Green }
+        else { Write-Host " Not allowed: the phone may get no pictures. Close this window and start the helper again, then press Yes." -ForegroundColor Red }
+    }
+    # A "block" rule for PowerShell beats any "allow" rule. Windows makes one when its firewall
+    # question was answered with Cancel. Offer to switch those off (they can be switched on again
+    # in Windows Defender Firewall > Advanced settings > Inbound Rules).
+    $blocks = @(Get-NetFirewallRule -Direction Inbound -Action Block -Enabled True -ErrorAction SilentlyContinue | Where-Object {
+        ($_ | Get-NetFirewallApplicationFilter -ErrorAction SilentlyContinue).Program -match '\\(Windows)?PowerShell\\v1\.0\\powershell\.exe$|\\pwsh\.exe$' })
+    if ($blocks.Count -gt 0) {
+        Write-Host ""
+        Write-Host " Windows Firewall is BLOCKING PowerShell, so the phone cannot reach this helper:" -ForegroundColor Red
+        $blocks | ForEach-Object { Write-Host ("   - {0} ({1})" -f $_.DisplayName, $_.Profile) -ForegroundColor Red }
+        $answer = Read-Host " Switch these block rules off? (Y/N)"
+        if ($answer -match '^[Yy]') {
+            $names = ($blocks | ForEach-Object { "'" + ($_.Name -replace "'", "''") + "'" }) -join ","
+            [void](Invoke-Admin "Disable-NetFirewallRule -Name $names")
+            $left = @($blocks | ForEach-Object { Get-NetFirewallRule -Name $_.Name -ErrorAction SilentlyContinue } | Where-Object { $_.Enabled -eq "True" })
+            if ($left.Count -eq 0) { Write-Host " Done: switched off." -ForegroundColor Green }
+            else { Write-Host " Still blocked (Windows did not allow it)." -ForegroundColor Red }
+        }
+    }
+}
+
 # ---- listen and hand each request to a free worker --------------------------------------
 $listener = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Any, $Port)
 try { $listener.Start() } catch {
@@ -333,6 +376,8 @@ Write-Host ""
 if (Get-Command Get-NetIPAddress -ErrorAction SilentlyContinue) {
     $ips = Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.IPAddress -notlike "127.*" -and $_.IPAddress -notlike "169.254.*" } | ForEach-Object IPAddress
     Write-Host " This PC: $($ips -join ', ')   (port $Port)" -ForegroundColor DarkGray
+    $first = @($ips)[0]
+    if ($first) { Write-Host " Test from the phone's browser: http://${first}:$Port/ping" -ForegroundColor DarkGray }
 }
 
 $running = New-Object System.Collections.ArrayList

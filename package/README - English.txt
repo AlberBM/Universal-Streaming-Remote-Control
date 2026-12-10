@@ -1,4 +1,4 @@
-﻿STREAM CONTROL  -  version 2.2
+﻿STREAM CONTROL  -  version 2.3
 Control OBS or vMix from your phone
 Created by: Alber BM
 Downloads and updates: github.com/AlberBM/Universal-Streaming-Remote-Control/releases
@@ -6,7 +6,7 @@ Downloads and updates: github.com/AlberBM/Universal-Streaming-Remote-Control/rel
 
 WHAT IS IN THIS PACKAGE
 -----------------------
-  Stream Control 2.2.apk   The phone app (Android).
+  Stream Control 2.3.apk   The phone app (Android).
   OBS\                     The PC helper for OBS (hide the Program screen, open OBS from the phone).
   vMix\                    The picture helper for vMix (live pictures, choosing the screen,
                            opening vMix from the phone).
@@ -18,7 +18,7 @@ You only need the folder for the program you use: OBS or vMix.
 
 PART 1 - INSTALL THE APP ON THE PHONE
 -------------------------------------
-  1. Copy "Stream Control 2.2.apk" to the phone (cable, WhatsApp to yourself, Google Drive...).
+  1. Copy "Stream Control 2.3.apk" to the phone (cable, WhatsApp to yourself, Google Drive...).
   2. Open it on the phone and press Install.
   3. If the phone says it can't install apps from this source:
      press Settings, turn on "Allow from this source", go back and press Install.
@@ -89,7 +89,7 @@ Step 2 - Connect the phone
   - Put the phone on the same Wi-Fi as the PC.
   - Tap the "vMix" the app found, then Connect.
   - Username and password: only if you set them in vMix's Web Controller settings.
-  - Not found? Type the PC's address with :8088 at the end, e.g. 192.268.1.20:8088
+  - Not found? Type the PC's address with :8088 at the end, e.g. 192.168.1.20:8088
   - Next time the app connects by itself.
 
 Step 3 - The vMix picture helper (for live pictures and choosing the screen)
@@ -97,7 +97,8 @@ Step 3 - The vMix picture helper (for live pictures and choosing the screen)
   - Copy the "vMix" folder from this package to the vMix PC.
   - Double-click "Start vMix picture helper".
     If Windows protects it: More info > Run anyway.
-  - If Windows asks about the firewall, press Allow.
+  - The first time, Windows asks for permission to let the phone through the firewall:
+    press Yes. Later starts do not ask.
   - Keep its window open (minimised is fine). Pictures appear on the phone in a few seconds.
   - To start it with Windows every time: double-click "Start with Windows" once.
   - The helper also lets the phone open vMix: when vMix is closed, the app shows
@@ -130,6 +131,8 @@ Step 7 - Start and end the stream (Stream tab)
 
 If something is wrong (vMix)
   - vMix not found: same Wi-Fi? vMix open? Allowed through the Windows firewall?
+  - Helper running but no pictures? Its window shows a test address: open it in the
+    phone's browser. If it does not open, close the helper, start it again, press Yes.
   - "No picture": start the vMix picture helper on the vMix PC (step 3).
 
 

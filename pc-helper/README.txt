@@ -14,7 +14,8 @@ To remove: OBS > Tools > Scripts, select obs-remote-projectors.lua, press the mi
 
 Open OBS from the phone (optional):
   1. Double-click "Start PC helper". A window opens; keep it open (minimise it).
-     If Windows asks to allow it through the firewall, press Allow (Private networks).
+     The first time, Windows asks for permission to let the phone through the firewall
+     (port 8098): press Yes. Later starts do not ask.
   2. When OBS is closed, the phone app shows an "Open OBS" button. Press it: OBS opens
      on this PC and the app connects when it is ready.
   To have it ready every time: double-click "Start PC helper with Windows" once.

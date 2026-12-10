@@ -284,7 +284,7 @@ private val WORDS = mapOf(
             "لاختيار الشاشة وإبقائها فوق كل النوافذ، شغّل أحدث أداة صور vMix على كمبيوتر vMix (طريقة الاستخدام > vMix)، ثم تحديث."),
     "screens_note_vmix" to ("Turns vMix's Fullscreen output on or off, showing the Program on the PC's other screen (for example the TV)." to
             "يشغّل أو يوقف شاشة vMix الكاملة، لعرض البرنامج على الشاشة الأخرى للكمبيوتر (مثل التلفزيون)."),
-    "no_picture_vmix" to ("No picture: start the vMix picture helper on the PC (How to use > Using vMix)" to "لا توجد صورة: شغّل أداة صور vMix على الكمبيوتر (طريقة الاستخدام > استخدام vMix)"),
+    "no_picture_vmix" to ("No picture: start the vMix picture helper on the PC (How to use > Using vMix). Already running? Use the newest helper and press Yes when Windows asks about the firewall." to "لا توجد صورة: شغّل أداة صور vMix على الكمبيوتر (طريقة الاستخدام > استخدام vMix). شغالة بالفعل؟ استخدم أحدث أداة واضغط Yes عندما يسأل ويندوز عن الجدار الناري."),
     "tab_about" to ("About" to "حول"),
     "open_help" to ("How to use" to "طريقة الاستخدام"),
     "open_about" to ("About / Language" to "حول / اللغة"),

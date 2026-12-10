@@ -15,10 +15,17 @@ Everything else (switching, TAKE, sound levels, stream, Fullscreen) works withou
 Use (on the PC that runs vMix):
   1. Unzip this folder somewhere it can stay (for example Documents).
   2. Double-click "Start vMix picture helper". A window opens; keep it open (minimise it).
-     If Windows asks to allow it through the firewall, press Allow (Private networks).
+     The first time, Windows asks for permission to let the phone through the firewall
+     (port 8098): press Yes. Later starts do not ask.
   3. On the phone: connect to vMix (or Disconnect and connect again). Pictures appear.
 
 Start by itself every time: double-click "Start with Windows" once.
 Stop that: Win+R > shell:startup > delete "OBS Remote vMix picture helper".
 
-Nothing is installed. It uses port 8098 and only reads pictures from vMix.
+No pictures on the phone? The helper window shows a test address, for example
+http://192.168.1.50:8098/ping. Open it in the phone's browser: it should show
+"obs-remote-vmix-helper 6". If it does not open, close the helper, start it again
+and press Yes when Windows asks.
+
+Nothing is installed. It adds one firewall rule, "Stream Control helper" (port 8098),
+and only reads pictures from vMix.
