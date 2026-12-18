@@ -64,6 +64,30 @@ object PcHelper {
         return port to text.substringAfter('|', "")
     }
 
+    private val asked = java.util.Collections.synchronizedSet(mutableSetOf<String>())
+    private val slow = OkHttpClient.Builder()
+        .connectTimeout(1500, TimeUnit.MILLISECONDS).readTimeout(60, TimeUnit.SECONDS).build()
+
+    /**
+     * Helpers from version 8 update themselves from the Stream Control GitHub releases when asked.
+     * Asked once per app start for each PC; returns the new version when it is updating, else null.
+     */
+    suspend fun keepUpdated(host: String): String? {
+        if (!asked.add(host)) return null
+        val v = get(host, "/ping")?.trim()?.substringAfterLast(' ')?.toIntOrNull() ?: return null
+        if (v < 8) return null
+        return withContext(Dispatchers.IO) {
+            try {
+                slow.newCall(Request.Builder().url("http://$host:${Vmix.HELPER_PORT}/update").build()).execute().use { r ->
+                    val t = r.body?.string()?.trim() ?: ""
+                    if (r.isSuccessful && t.startsWith("updating")) t.substringAfter(' ') else null
+                }
+            } catch (_: Exception) {
+                null
+            }
+        }
+    }
+
     /** Ask the PC to open OBS or vMix. True when it is opening (or already open). */
     suspend fun open(host: String, kind: String): Boolean = get(host, "/open?app=$kind") != null
 }

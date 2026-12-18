@@ -65,6 +65,9 @@ object AppLang {
 private class Change(val version: String, val en: List<String>, val ar: List<String>)
 
 private val CHANGES = listOf(
+    Change("2.5",
+        listOf("The PC helper now updates itself: when the app finds it on the Wi-Fi, it asks it to get the newest version from the Stream Control releases and restart. Install the new helper by hand once (version 8); after that it stays up to date."),
+        listOf("أداة الكمبيوتر تحدّث نفسها الآن: عندما يجدها التطبيق على الواي فاي يطلب منها أن تجلب أحدث إصدار من صفحة إصدارات Stream Control وتعيد التشغيل. ثبّت الأداة الجديدة يدوياً مرة واحدة (الإصدار 8)، وبعدها تبقى محدّثة.")),
     Change("2.4",
         listOf("No more typing the OBS password: when the Stream Control PC helper is running on the OBS PC, the app gets the password from OBS by itself. Download the new helper from the Releases page.",
             "If the OBS password is changed later, the app picks up the new one by itself too."),

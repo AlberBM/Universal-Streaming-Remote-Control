@@ -22,6 +22,12 @@ Open OBS from the phone (optional):
   Stop that: Win+R > shell:startup > delete "Stream Control PC helper".
   It only ever opens OBS or vMix (port 8098); the phone cannot run anything else.
 
+The helper updates itself (from version 8):
+  When the phone or watch app finds the helper on the Wi-Fi, it asks it to fetch the newest
+  helper from the Stream Control releases on GitHub. If there is a newer one, the helper
+  replaces its file and restarts in a new window. Only asked from the local network, and it
+  only ever downloads from the Stream Control releases page.
+
 No more typing the OBS password (helper 7):
   While "Start PC helper" runs, the phone app and the watch app get OBS's WebSocket
   password from OBS's own settings, so you only tap the OBS they found and Connect.

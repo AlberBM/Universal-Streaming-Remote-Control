@@ -1,4 +1,4 @@
-﻿STREAM CONTROL  -  version 2.4
+﻿STREAM CONTROL  -  version 2.5
 Control OBS or vMix from your phone
 Created by: Alber BM
 Downloads and updates: github.com/AlberBM/Universal-Streaming-Remote-Control/releases
@@ -6,7 +6,7 @@ Downloads and updates: github.com/AlberBM/Universal-Streaming-Remote-Control/rel
 
 WHAT IS IN THIS PACKAGE
 -----------------------
-  Stream Control 2.4.apk   The phone app (Android).
+  Stream Control 2.5.apk   The phone app (Android).
   OBS\                     The PC helper for OBS (hide the Program screen, open OBS from the phone).
   vMix\                    The picture helper for vMix (live pictures, choosing the screen,
                            opening vMix from the phone).
@@ -18,7 +18,7 @@ You only need the folder for the program you use: OBS or vMix.
 
 PART 1 - INSTALL THE APP ON THE PHONE
 -------------------------------------
-  1. Copy "Stream Control 2.4.apk" to the phone (cable, WhatsApp to yourself, Google Drive...).
+  1. Copy "Stream Control 2.5.apk" to the phone (cable, WhatsApp to yourself, Google Drive...).
   2. Open it on the phone and press Install.
   3. If the phone says it can't install apps from this source:
      press Settings, turn on "Allow from this source", go back and press Install.
@@ -140,6 +140,9 @@ If something is wrong (vMix)
 
 GOOD TO KNOW
 ------------
+  - The PC helper keeps itself up to date: when the phone or watch app finds it, it asks it
+    to fetch the newest helper from the Stream Control releases and restart (a new window
+    opens). This works from helper version 8 on; older helpers must be replaced by hand once.
   - OBS or vMix closed? The app shows an "Open OBS" / "Open vMix" button when the
     PC helper runs on the PC. It opens it and connects when it is ready.
   - The phone's Back button returns to the Switcher tab.

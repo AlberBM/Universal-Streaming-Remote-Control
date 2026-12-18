@@ -256,6 +256,7 @@ private val WORDS = mapOf(
     "works_with" to ("For OBS and vMix" to "لـ OBS و vMix"),
     "hide_vmix" to ("Hide (Fullscreen off)" to "أخفِ (إيقاف الشاشة الكاملة)"),
     "vmix_user" to ("vMix username (only if set in vMix)" to "اسم مستخدم vMix (فقط لو تم ضبطه في vMix)"),
+    "helper_updated" to ("The PC helper is updating itself to version {v}." to "أداة الكمبيوتر تحدّث نفسها إلى الإصدار {v}."),
     "vmix_password" to ("vMix password (only if set in vMix)" to "كلمة سر vMix (فقط لو تم ضبطها في vMix)"),
     "how_vmix" to ("vMix: works by itself (vMix Settings > Web Controller must be on, it is by default). For live pictures run the vMix picture helper on the vMix PC: see How to use." to
             "vMix: يعمل مباشرة (يجب أن يكون vMix Settings > Web Controller مفعّلاً، وهو مفعّل افتراضياً). للصور المباشرة شغّل أداة صور vMix على جهاز vMix: انظر طريقة الاستخدام."),
@@ -324,6 +325,8 @@ private fun ConnectScreen(lang: String, message: String, prefs: SharedPreference
             pcs = helpers.await()
             mixers
         }
+        // keep the PC helpers up to date (they fetch the newest one from GitHub themselves)
+        for (pc in pcs) scope.launch { PcHelper.keepUpdated(pc.host) }
         found = list
         if (list.size == 1 && address.isEmpty()) { address = list[0].host; kind = list[0].kind }
     }
@@ -664,6 +667,11 @@ private fun ControlScreen(target: Target, lang: String, onLeave: (String) -> Uni
     val haptic = LocalHapticFeedback.current
 
     val ctx = LocalContext.current
+    LaunchedEffect(Unit) {
+        PcHelper.keepUpdated(target.host)?.let { v ->
+            android.widget.Toast.makeText(ctx, w("helper_updated", lang).replace("{v}", v), android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
     var livePassword by remember { mutableStateOf(target.password) }
     var livePort by remember { mutableStateOf(target.port) }
     // keep connected; read the scenes several times a second, the stream once a second

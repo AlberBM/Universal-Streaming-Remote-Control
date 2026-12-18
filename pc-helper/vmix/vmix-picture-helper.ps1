@@ -3,7 +3,9 @@
 # snapshot of an input (vMix's own SnapshotInput command), makes it small and sends it
 # to the phone app. Nothing is installed; close this window to stop it.
 #
-#   GET /ping                    -> "obs-remote-vmix-helper 7"
+#   GET /ping                    -> "obs-remote-vmix-helper 8"
+#   GET /update                  -> gets the newest helper from the Stream Control GitHub releases (only
+#                                   from there), replaces this file and restarts (local network only)
 #   GET /obs                     -> OBS's WebSocket port|password from OBS's settings (local network only)
 #   GET /apps                    -> pc|NAME, then obs|installed|open and vmix|installed|open (1 or 0)
 #   GET /open?app=obs (or vmix)  -> opens OBS or vMix on this PC (only these two programs);
@@ -16,7 +18,11 @@
 # Several pictures are made at the same time (Program, Preview and the small input
 # pictures), so none of them waits for the others.
 param([int]$Port = 8098, [string]$Vmix = "http://127.0.0.1:8088", [int]$Workers = 6,
-      [string]$ObsExe = "", [string]$VmixExe = "")
+      [string]$ObsExe = "", [string]$VmixExe = "", [int]$WaitPid = 0,
+      [string]$ReleaseBase = "https://github.com/AlberBM/Universal-Streaming-Remote-Control/releases/latest/download")
+
+# This helper's version. The phone and watch apps ask older helpers to update themselves (/update).
+$HelperVersion = 8
 
 $ErrorActionPreference = "Stop"
 $Host.UI.RawUI.WindowTitle = "Stream Control - PC helper"
@@ -125,7 +131,7 @@ Get-ChildItem $dir -Filter *.jpg -ErrorAction SilentlyContinue | Remove-Item -Fo
 
 # ---- one request, run on its own worker thread ----------------------------------------
 $handler = {
-    param($client, [string]$Vmix, [string]$dir, $gate, $apps)
+    param($client, [string]$Vmix, [string]$dir, $gate, $apps, $self)
     Add-Type -AssemblyName System.Drawing
 
     function Send($stream, [int]$code, [string]$type, [byte[]]$body) {
@@ -203,7 +209,7 @@ $handler = {
             }
         }
         if ($path -eq "/ping") {
-            Send $stream 200 "text/plain" ([System.Text.Encoding]::ASCII.GetBytes("obs-remote-vmix-helper 7"))
+            Send $stream 200 "text/plain" ([System.Text.Encoding]::ASCII.GetBytes("obs-remote-vmix-helper " + $self.version))
             return 0
         } elseif ($path -eq "/apps") {
             # which of the two programs this PC has, and whether each is open now
@@ -214,6 +220,45 @@ $handler = {
             })
             Send $stream 200 "text/plain" ([System.Text.Encoding]::ASCII.GetBytes($lines -join "`n"))
             return 0
+        } elseif ($path -eq "/update") {
+            # Newest helper from the Stream Control releases on GitHub (fixed address, nothing the
+            # phone sends is used), then restart in a new window. Local network only.
+            $from = $client.Client.RemoteEndPoint.Address
+            if ($from.IsIPv4MappedToIPv6) { $from = $from.MapToIPv4() }
+            $b = $from.GetAddressBytes()
+            $local = [System.Net.IPAddress]::IsLoopback($from) -or $b[0] -eq 10 -or ($b[0] -eq 192 -and $b[1] -eq 168) -or
+                     ($b[0] -eq 172 -and $b[1] -ge 16 -and $b[1] -le 31) -or ($b[0] -eq 100 -and $b[1] -ge 64 -and $b[1] -le 127)
+            if (-not $local) { Send $stream 403 "text/plain" ([System.Text.Encoding]::ASCII.GetBytes("local network only")); return 0 }
+            try {
+                [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+                $wc = New-Object System.Net.WebClient
+                $info = $wc.DownloadString($self.base + "/version.json") | ConvertFrom-Json
+                $latest = [int]$info.helper
+                if ($latest -le [int]$self.version) {
+                    Send $stream 200 "text/plain" ([System.Text.Encoding]::ASCII.GetBytes("current " + $self.version)); return 0
+                }
+                $tmp = Join-Path $env:TEMP ("stream-control-helper-" + [guid]::NewGuid().ToString("N"))
+                New-Item -ItemType Directory -Force $tmp | Out-Null
+                $wc.DownloadFile($self.base + "/OBS-Remote-PC-Helper.zip", (Join-Path $tmp "h.zip"))
+                Add-Type -AssemblyName System.IO.Compression.FileSystem
+                [System.IO.Compression.ZipFile]::ExtractToDirectory((Join-Path $tmp "h.zip"), (Join-Path $tmp "x"))
+                $new = Join-Path $tmp "x\pc-helper.ps1"
+                $text = [System.IO.File]::ReadAllText($new)
+                if ($text -notmatch ('\$HelperVersion = ' + $latest + '\b')) { throw "the download is not helper $latest" }
+                Copy-Item -LiteralPath $self.script -Destination ($self.script + ".previous") -Force
+                Copy-Item -LiteralPath $new -Destination $self.script -Force
+                Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
+            } catch {
+                Send $stream 500 "text/plain" ([System.Text.Encoding]::UTF8.GetBytes("update failed: " + $_.Exception.Message)); return 0
+            }
+            [Console]::WriteLine((" {0}  Updating the helper to version {1} (asked by {2})..." -f (Get-Date -Format HH:mm:ss), $latest, $from))
+            Send $stream 200 "text/plain" ([System.Text.Encoding]::ASCII.GetBytes("updating $latest"))
+            $stream.Close(); $client.Close()
+            # the new helper starts in its own window once this one has closed and freed the port
+            $a = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -Port {1} -Vmix "{2}" -WaitPid {3}' -f $self.script, $self.port, $Vmix, $self.pid
+            Start-Process powershell -ArgumentList $a -WorkingDirectory (Split-Path $self.script)
+            Start-Sleep -Milliseconds 300
+            [Environment]::Exit(0)
         } elseif ($path -eq "/obs") {
             # OBS's remote-control settings (Tools > WebSocket Server Settings), so the phone and the
             # watch connect without typing the password: "port|password" ("4455|" = no password).
@@ -383,6 +428,12 @@ if (Get-Command Get-NetFirewallRule -ErrorAction SilentlyContinue) {
 }
 
 # ---- listen and hand each request to a free worker --------------------------------------
+if ($WaitPid) {
+    # started by an update: wait until the old helper has closed and freed the port
+    try { Wait-Process -Id $WaitPid -Timeout 15 -ErrorAction SilentlyContinue } catch {}
+    Write-Host " Updated to helper version $HelperVersion." -ForegroundColor Green
+}
+$self = @{ version = $HelperVersion; script = $PSCommandPath; base = $ReleaseBase; pid = $PID; port = $Port }
 $listener = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Any, $Port)
 try { $listener.Start() } catch {
     Write-Host "Port $Port is already in use. Is the helper already running?" -ForegroundColor Red
@@ -413,7 +464,7 @@ while ($true) {
     $client = $listener.AcceptTcpClient()
     $ps = [powershell]::Create()
     $ps.RunspacePool = $pool
-    [void]$ps.AddScript($handler).AddArgument($client).AddArgument($Vmix).AddArgument($dir).AddArgument($gate).AddArgument($apps)
+    [void]$ps.AddScript($handler).AddArgument($client).AddArgument($Vmix).AddArgument($dir).AddArgument($gate).AddArgument($apps).AddArgument($self)
     [void]$running.Add(@{ ps = $ps; job = $ps.BeginInvoke() })
 
     # tidy up finished requests
