@@ -347,18 +347,31 @@ private fun ConnectScreen(lang: String, message: String, prefs: SharedPreference
                 Vmix.isVmix(hp.first) && !portOpen(hp.first, Obs.DEFAULT_PORT) -> "vmix"
                 else -> "obs"
             }
-            val port = if (hasPort) hp.second else Mixers.defaultPort(k)
-            val m = Mixers.create(k, hp.first, port, user, password)
-            val result = try {
-                m.connect()
-                m.scenes()
-                null
-            } catch (e: WrongPassword) {
-                "wrong_password"
-            } catch (e: Exception) {
-                "no_obs"
-            } finally {
-                m.close()
+            var port = if (hasPort) hp.second else Mixers.defaultPort(k)
+            suspend fun attempt(): String? {
+                val m = Mixers.create(k, hp.first, port, user, password)
+                return try {
+                    m.connect()
+                    m.scenes()
+                    null
+                } catch (e: WrongPassword) {
+                    "wrong_password"
+                } catch (e: Exception) {
+                    "no_obs"
+                } finally {
+                    m.close()
+                }
+            }
+            var result = attempt()
+            // OBS wants a password: the Stream Control PC helper on that PC can read it from OBS's settings
+            if (result == "wrong_password" && k == "obs") {
+                PcHelper.obs(hp.first)?.let { got ->
+                    if (got.second != password || got.first != port) {
+                        password = got.second
+                        port = got.first
+                        result = attempt()
+                    }
+                }
             }
             busy = false
             kind = k
@@ -650,10 +663,13 @@ private fun ControlScreen(target: Target, lang: String, onLeave: (String) -> Uni
     val scope = rememberCoroutineScope()
     val haptic = LocalHapticFeedback.current
 
+    val ctx = LocalContext.current
+    var livePassword by remember { mutableStateOf(target.password) }
+    var livePort by remember { mutableStateOf(target.port) }
     // keep connected; read the scenes several times a second, the stream once a second
     LaunchedEffect(Unit) {
         while (isActive) {
-            val o = Mixers.create(target.kind, target.host, target.port, target.user, target.password)
+            val o = Mixers.create(target.kind, target.host, livePort, target.user, livePassword)
             o.onMeters = { list ->
                 val old = meters.toMap()
                 // fall back slowly like OBS's meters, so short sounds stay visible
@@ -671,6 +687,15 @@ private fun ControlScreen(target: Target, lang: String, onLeave: (String) -> Uni
                 }
             } catch (e: WrongPassword) {
                 o.close()
+                // OBS's password was changed? the PC helper on that PC knows the new one
+                val got = if (target.kind == "obs") PcHelper.obs(target.host) else null
+                if (got != null && (got.second != livePassword || got.first != livePort)) {
+                    livePassword = got.second
+                    livePort = got.first
+                    ctx.getSharedPreferences("obs_remote", Context.MODE_PRIVATE).edit()
+                        .putString("password", got.second).putInt("port", got.first).apply()
+                    continue
+                }
                 onLeave("password")
                 return@LaunchedEffect
             } catch (e: Exception) {

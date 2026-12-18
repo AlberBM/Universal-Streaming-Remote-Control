@@ -65,6 +65,11 @@ object AppLang {
 private class Change(val version: String, val en: List<String>, val ar: List<String>)
 
 private val CHANGES = listOf(
+    Change("2.4",
+        listOf("No more typing the OBS password: when the Stream Control PC helper is running on the OBS PC, the app gets the password from OBS by itself. Download the new helper from the Releases page.",
+            "If the OBS password is changed later, the app picks up the new one by itself too."),
+        listOf("لا حاجة لكتابة كلمة سر OBS: لو أداة Stream Control تعمل على كمبيوتر OBS، يأخذ التطبيق كلمة السر من OBS وحده. نزّل الأداة الجديدة من صفحة الإصدارات.",
+            "لو تغيّرت كلمة سر OBS لاحقاً، يأخذ التطبيق الجديدة وحده أيضاً.")),
     Change("2.3",
         listOf("vMix pictures on another PC: the PC helper now lets the phone through Windows Firewall by itself (Windows asks once, press Yes). Before, the firewall could block the pictures even with the helper running.",
             "The helper window shows a test address to open in the phone's browser."),
@@ -262,6 +267,7 @@ private val STEPS = listOf(
         "In OBS press \"Show Connect Info\". A QR code appears." to "في OBS اضغط \"Show Connect Info\". سيظهر رمز QR.",
         "In this app tap \"Scan QR code from OBS\" and point the camera at it. That's all." to "في هذا التطبيق اضغط \"امسح رمز QR من OBS\" ووجّه الكاميرا إليه. هذا كل شيء.",
         "No camera? Tap the OBS the app found, type the password from Connect Info, then Connect." to "بدون كاميرا؟ اضغط على OBS الذي وجده التطبيق، واكتب كلمة السر من Connect Info، ثم اتصال.",
+        "Easiest: run the Stream Control PC helper on the OBS PC. Then just tap the OBS the app found and Connect: the password is filled in by itself." to "الأسهل: شغّل أداة Stream Control على كمبيوتر OBS. بعدها اضغط على OBS الذي وجده التطبيق ثم اتصال: كلمة السر تُكتب وحدها.",
         "Next time the app connects by itself." to "في المرات القادمة يتصل التطبيق وحده.")),
     Step("Switch cameras (Switcher tab)" to "التبديل بين الكاميرات (تبويب المشاهد)", listOf(
         "Red = Program (what is live). Green = Preview (what comes next)." to "الأحمر = البرنامج (ما على الهواء). الأخضر = المعاينة (ما سيأتي بعده).",

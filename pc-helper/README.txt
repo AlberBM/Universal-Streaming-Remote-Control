@@ -1,4 +1,4 @@
-Stream Control - OBS PC helper
+﻿Stream Control - OBS PC helper
 ==============================
 Lets the Stream Control phone app HIDE (close) the Program projector windows it opened.
 OBS itself cannot close a projector when an app asks, so this adds a small OBS script that can.
@@ -21,3 +21,8 @@ Open OBS from the phone (optional):
   To have it ready every time: double-click "Start PC helper with Windows" once.
   Stop that: Win+R > shell:startup > delete "Stream Control PC helper".
   It only ever opens OBS or vMix (port 8098); the phone cannot run anything else.
+
+No more typing the OBS password (helper 7):
+  While "Start PC helper" runs, the phone app and the watch app get OBS's WebSocket
+  password from OBS's own settings, so you only tap the OBS they found and Connect.
+  Only devices on the local network (same Wi-Fi/LAN) can ask for it.

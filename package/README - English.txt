@@ -1,4 +1,4 @@
-﻿STREAM CONTROL  -  version 2.3
+﻿STREAM CONTROL  -  version 2.4
 Control OBS or vMix from your phone
 Created by: Alber BM
 Downloads and updates: github.com/AlberBM/Universal-Streaming-Remote-Control/releases
@@ -6,7 +6,7 @@ Downloads and updates: github.com/AlberBM/Universal-Streaming-Remote-Control/rel
 
 WHAT IS IN THIS PACKAGE
 -----------------------
-  Stream Control 2.3.apk   The phone app (Android).
+  Stream Control 2.4.apk   The phone app (Android).
   OBS\                     The PC helper for OBS (hide the Program screen, open OBS from the phone).
   vMix\                    The picture helper for vMix (live pictures, choosing the screen,
                            opening vMix from the phone).
@@ -18,7 +18,7 @@ You only need the folder for the program you use: OBS or vMix.
 
 PART 1 - INSTALL THE APP ON THE PHONE
 -------------------------------------
-  1. Copy "Stream Control 2.3.apk" to the phone (cable, WhatsApp to yourself, Google Drive...).
+  1. Copy "Stream Control 2.4.apk" to the phone (cable, WhatsApp to yourself, Google Drive...).
   2. Open it on the phone and press Install.
   3. If the phone says it can't install apps from this source:
      press Settings, turn on "Allow from this source", go back and press Install.
@@ -38,6 +38,8 @@ Step 2 - Connect the phone
   - In OBS press "Show Connect Info". A QR code appears.
   - In the app tap "Scan QR code from OBS" and point the camera at it. That's all.
   - No camera? Tap the OBS the app found, type the password from Connect Info, then Connect.
+  - Easiest, no password at all: run the PC helper on the OBS PC (Step 6, "Start PC helper").
+    Then tap the OBS the app found and Connect: the app gets the password from OBS by itself.
   - Next time the app connects by itself.
 
 Step 3 - Switch cameras (Switcher tab)

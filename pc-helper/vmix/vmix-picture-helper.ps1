@@ -3,7 +3,8 @@
 # snapshot of an input (vMix's own SnapshotInput command), makes it small and sends it
 # to the phone app. Nothing is installed; close this window to stop it.
 #
-#   GET /ping                    -> "obs-remote-vmix-helper 6"
+#   GET /ping                    -> "obs-remote-vmix-helper 7"
+#   GET /obs                     -> OBS's WebSocket port|password from OBS's settings (local network only)
 #   GET /apps                    -> pc|NAME, then obs|installed|open and vmix|installed|open (1 or 0)
 #   GET /open?app=obs (or vmix)  -> opens OBS or vMix on this PC (only these two programs);
 #                                   vMix opens with the preset that was used last
@@ -202,7 +203,7 @@ $handler = {
             }
         }
         if ($path -eq "/ping") {
-            Send $stream 200 "text/plain" ([System.Text.Encoding]::ASCII.GetBytes("obs-remote-vmix-helper 6"))
+            Send $stream 200 "text/plain" ([System.Text.Encoding]::ASCII.GetBytes("obs-remote-vmix-helper 7"))
             return 0
         } elseif ($path -eq "/apps") {
             # which of the two programs this PC has, and whether each is open now
@@ -212,6 +213,31 @@ $handler = {
                 "{0}|{1}|{2}" -f $a, $(if ($exe) { 1 } else { 0 }), $(if ($open) { 1 } else { 0 })
             })
             Send $stream 200 "text/plain" ([System.Text.Encoding]::ASCII.GetBytes($lines -join "`n"))
+            return 0
+        } elseif ($path -eq "/obs") {
+            # OBS's remote-control settings (Tools > WebSocket Server Settings), so the phone and the
+            # watch connect without typing the password: "port|password" ("4455|" = no password).
+            # Only for devices on the local network.
+            $from = $client.Client.RemoteEndPoint.Address
+            if ($from.IsIPv4MappedToIPv6) { $from = $from.MapToIPv4() }
+            $b = $from.GetAddressBytes()
+            $local = [System.Net.IPAddress]::IsLoopback($from) -or $b[0] -eq 10 -or ($b[0] -eq 192 -and $b[1] -eq 168) -or
+                     ($b[0] -eq 172 -and $b[1] -ge 16 -and $b[1] -le 31) -or ($b[0] -eq 100 -and $b[1] -ge 64 -and $b[1] -le 127)
+            if (-not $local) { Send $stream 403 "text/plain" ([System.Text.Encoding]::ASCII.GetBytes("local network only")); return 0 }
+            $cfgs = @(Join-Path $env:APPDATA "obs-studio\plugin_config\obs-websocket\config.json")
+            if ($apps.obs) {
+                $root = Split-Path (Split-Path (Split-Path $apps.obs))
+                if (Test-Path (Join-Path $root "portable_mode.txt")) {
+                    $cfgs = @(Join-Path $root "config\obs-studio\plugin_config\obs-websocket\config.json") + $cfgs
+                }
+            }
+            $cfg = $cfgs | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+            if (-not $cfg) { Send $stream 404 "text/plain" ([System.Text.Encoding]::ASCII.GetBytes("no OBS settings")); return 0 }
+            $j = Get-Content -Raw -LiteralPath $cfg | ConvertFrom-Json
+            $obsPort = if ($j.server_port) { [int]$j.server_port } else { 4455 }
+            $pw = if ($j.auth_required) { [string]$j.server_password } else { "" }
+            [Console]::WriteLine((" {0}  Gave the OBS connection to {1}" -f (Get-Date -Format HH:mm:ss), $from))
+            Send $stream 200 "text/plain; charset=utf-8" ([System.Text.Encoding]::UTF8.GetBytes("$obsPort|$pw"))
             return 0
         } elseif ($path -eq "/open" -and $apps.ContainsKey([string]$query["app"])) {
             # only OBS or vMix, from where they are installed; nothing the phone sends is run

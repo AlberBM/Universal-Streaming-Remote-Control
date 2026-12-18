@@ -54,6 +54,16 @@ object PcHelper {
         all.groupBy { it.name }.values.map { same -> same.firstOrNull { it.host == prefer } ?: same.first() }
     }
 
+    /**
+     * OBS's WebSocket port and password, read by the helper (version 7+) from OBS's own settings on
+     * that PC, so nobody has to type the password or scan the QR code. Null when no helper answers.
+     */
+    suspend fun obs(host: String): Pair<Int, String>? {
+        val text = get(host, "/obs") ?: return null
+        val port = text.substringBefore('|').trim().toIntOrNull() ?: return null
+        return port to text.substringAfter('|', "")
+    }
+
     /** Ask the PC to open OBS or vMix. True when it is opening (or already open). */
     suspend fun open(host: String, kind: String): Boolean = get(host, "/open?app=$kind") != null
 }
