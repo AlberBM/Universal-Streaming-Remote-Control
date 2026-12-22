@@ -65,6 +65,15 @@ object AppLang {
 private class Change(val version: String, val en: List<String>, val ar: List<String>)
 
 private val CHANGES = listOf(
+    Change("2.6",
+        listOf("Audio tab: \"Listen on the phone\" plays the sound of vMix, or the sound OBS sends to the stream, in full quality. It also says if the sound is good, too quiet, distorted, or only on one side.",
+            "vMix: a warning on every tab when Master has no sound (muted, at zero, no input on, or silent for 10 seconds).",
+            "vMix: every input now has its Audio button (sound on or off) and its M button (its sound goes to the stream).",
+            "Listening needs PC helper 9. Helper 8 updates to it by itself. For OBS, close and open OBS once after that."),
+        listOf("تبويب الصوت: زر \"استمع من الموبايل\" يشغّل صوت vMix، أو الصوت الذي يرسله OBS إلى البث، بجودة كاملة. ويخبرك أيضاً لو الصوت جيد أو منخفض جداً أو مشوّه أو في جهة واحدة فقط.",
+            "vMix: تحذير في كل التبويبات عندما لا يوجد صوت في Master (مكتوم، أو مستواه صفر، أو لا يوجد مدخل مفتوح، أو صامت لمدة 10 ثوانٍ).",
+            "vMix: كل مدخل له الآن زر الصوت (تشغيل أو إيقاف) وزر M (صوته يصل إلى البث).",
+            "الاستماع يحتاج أداة الكمبيوتر 9. الأداة 8 تحدّث نفسها إليها وحدها. مع OBS أغلقه وافتحه مرة واحدة بعد ذلك.")),
     Change("2.5",
         listOf("The PC helper now updates itself: when the app finds it on the Wi-Fi, it asks it to get the newest version from the Stream Control releases and restart. Install the new helper by hand once (version 8); after that it stays up to date."),
         listOf("أداة الكمبيوتر تحدّث نفسها الآن: عندما يجدها التطبيق على الواي فاي يطلب منها أن تجلب أحدث إصدار من صفحة إصدارات Stream Control وتعيد التشغيل. ثبّت الأداة الجديدة يدوياً مرة واحدة (الإصدار 8)، وبعدها تبقى محدّثة.")),
@@ -279,7 +288,8 @@ private val STEPS = listOf(
         "Tap a big picture to make it bigger." to "اضغط على صورة كبيرة لتكبيرها.")),
     Step("Check the sound (Audio tab)" to "تأكد من الصوت (تبويب الصوت)", listOf(
         "Talk or play something: the bars should move." to "تكلم أو شغّل شيئاً: يجب أن تتحرك الأشرطة.",
-        "MUTED in red means that sound is off in OBS." to "كلمة MUTED بالأحمر تعني أن هذا الصوت مكتوم في OBS.")),
+        "MUTED in red means that sound is off in OBS." to "كلمة MUTED بالأحمر تعني أن هذا الصوت مكتوم في OBS.",
+        "\"Listen on the phone\" plays the sound OBS sends to the stream (the PC helper must be running and its OBS script installed: next steps). Use headphones near the microphones." to "\"استمع من الموبايل\" يشغّل الصوت الذي يرسله OBS إلى البث (يجب أن تكون أداة الكمبيوتر شغالة وسكربت OBS مثبتاً: الخطوات التالية). استخدم سماعة رأس قرب الميكروفونات.")),
     Step("Show the Program on a screen (Screens tab)" to "اعرض البرنامج على شاشة (تبويب الشاشات)", listOf(
         "Press \"Show Program\" next to a screen connected to the PC (for example the TV)." to "اضغط \"اعرض البرنامج\" بجانب شاشة متصلة بالكمبيوتر (مثل التلفزيون).",
         "Or \"Open window\" for a window you can move." to "أو \"افتح نافذة\" لنافذة يمكن تحريكها.",
@@ -333,7 +343,11 @@ private val VMIX_STEPS = listOf(
         "1 2 3 4 under an input are vMix's overlay buttons (e.g. a logo). Tap to put it on, tap again to take it off. Orange = on." to "الأزرار 1 2 3 4 تحت المدخل هي أزرار Overlay في vMix (مثل الشعار). اضغط لإظهاره، واضغط مرة أخرى لإخفائه. البرتقالي = ظاهر.")),
     Step("Check the sound (Audio tab)" to "تأكد من الصوت (تبويب الصوت)", listOf(
         "Master and every input with sound have a level bar." to "الصوت الرئيسي (Master) وكل مدخل فيه صوت له شريط مستوى.",
-        "MUTED in red means that sound is off in vMix." to "كلمة MUTED بالأحمر تعني أن هذا الصوت مكتوم في vMix.")),
+        "MUTED in red means that sound is off in vMix." to "كلمة MUTED بالأحمر تعني أن هذا الصوت مكتوم في vMix.",
+        "Audio turns an input's sound on or off. M sends it to Master, which is what the stream gets. Both must be green. The same buttons are under each input in the Switcher tab." to "زر الصوت يشغّل صوت المدخل أو يوقفه. وزر M يرسله إلى Master وهو ما يصل إلى البث. يجب أن يكون الاثنان باللون الأخضر. نفس الأزرار تحت كل مدخل في تبويب المشاهد.",
+        "\"Listen on the phone\" plays what vMix plays on the PC (the picture helper must be running). Use headphones near the microphones." to "\"استمع من الموبايل\" يشغّل ما يشغّله vMix على الكمبيوتر (يجب أن تكون أداة الصور شغالة). استخدم سماعة رأس قرب الميكروفونات.",
+        "\"no audio\" under a camera? In vMix open the input's settings and tick \"Audio Enabled\", then choose its Audio Input." to "\"بلا صوت\" تحت كاميرا؟ في vMix افتح إعدادات المدخل وعلّم على \"Audio Enabled\" ثم اختر Audio Input.",
+        "A warning appears at the top when Master has no sound." to "يظهر تحذير في الأعلى عندما لا يوجد صوت في Master.")),
     Step("Program on a screen (Screens tab)" to "البرنامج على شاشة (تبويب الشاشات)", listOf(
         "The tab lists the vMix PC's screens (the picture helper must be running)." to "التبويب يعرض شاشات كمبيوتر vMix (يجب أن تكون أداة الصور شغالة).",
         "\"Show Program\" next to a screen: vMix's Fullscreen output fills that screen and stays on top of every window." to "\"اعرض البرنامج\" بجانب شاشة: شاشة vMix الكاملة تملأ تلك الشاشة وتبقى فوق كل النوافذ.",

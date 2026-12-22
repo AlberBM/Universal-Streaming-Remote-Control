@@ -10,6 +10,9 @@ It also lets the phone open vMix: when vMix is closed, the app shows an "Open vM
 vMix then opens with the preset you used last (like OBS), not an empty project.
 Stream settings are saved inside the preset: after changing the stream key, press Save in vMix.
 
+The phone can listen to the sound vMix plays on this PC (Audio tab). Only devices on the same
+network can, and this window says when somebody listens.
+
 Everything else (switching, TAKE, sound levels, stream, Fullscreen) works without it.
 
 Use (on the PC that runs vMix):
@@ -24,7 +27,7 @@ Stop that: Win+R > shell:startup > delete "OBS Remote vMix picture helper".
 
 No pictures on the phone? The helper window shows a test address, for example
 http://192.168.1.50:8098/ping. Open it in the phone's browser: it should show
-"obs-remote-vmix-helper 6". If it does not open, close the helper, start it again
+"obs-remote-vmix-helper 9". If it does not open, close the helper, start it again
 and press Yes when Windows asks.
 
 Nothing is installed. It adds one firewall rule, "Stream Control helper" (port 8098),

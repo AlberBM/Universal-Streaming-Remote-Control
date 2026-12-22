@@ -1,4 +1,4 @@
-﻿STREAM CONTROL  -  version 2.5
+﻿STREAM CONTROL  -  version 2.6
 Control OBS or vMix from your phone
 Created by: Alber BM
 Downloads and updates: github.com/AlberBM/Universal-Streaming-Remote-Control/releases
@@ -6,7 +6,7 @@ Downloads and updates: github.com/AlberBM/Universal-Streaming-Remote-Control/rel
 
 WHAT IS IN THIS PACKAGE
 -----------------------
-  Stream Control 2.5.apk   The phone app (Android).
+  Stream Control 2.6.apk   The phone app (Android).
   OBS\                     The PC helper for OBS (hide the Program screen, open OBS from the phone).
   vMix\                    The picture helper for vMix (live pictures, choosing the screen,
                            opening vMix from the phone).
@@ -18,7 +18,7 @@ You only need the folder for the program you use: OBS or vMix.
 
 PART 1 - INSTALL THE APP ON THE PHONE
 -------------------------------------
-  1. Copy "Stream Control 2.5.apk" to the phone (cable, WhatsApp to yourself, Google Drive...).
+  1. Copy "Stream Control 2.6.apk" to the phone (cable, WhatsApp to yourself, Google Drive...).
   2. Open it on the phone and press Install.
   3. If the phone says it can't install apps from this source:
      press Settings, turn on "Allow from this source", go back and press Install.
@@ -51,6 +51,9 @@ Step 3 - Switch cameras (Switcher tab)
 Step 4 - Check the sound (Audio tab)
   - Talk or play something: the bars should move.
   - MUTED in red means that sound is off in OBS.
+  - "Listen on the phone" plays the sound OBS sends to the stream (no monitoring needed) and
+    says if it is good, too quiet, distorted or only on one side. It needs step 6 done and
+    "Start PC helper" running. Use headphones near the microphones.
 
 Step 5 - Show the Program on a screen (Screens tab)
   - Press "Show Program" next to a screen connected to the PC (for example the TV).
@@ -118,6 +121,12 @@ Step 4 - Switch inputs (Switcher tab)
 Step 5 - Check the sound (Audio tab)
   - Master and every input with sound have a level bar.
   - MUTED in red means that sound is off in vMix.
+  - Audio (also under each input in the Switcher tab) turns an input's sound on or off, like the
+    Audio button in vMix. M sends it to Master = the stream. Both must be green.
+  - "no audio" under a camera: in vMix open its settings and tick "Audio Enabled".
+  - "Listen on the phone" plays what vMix plays on the PC and says if it is good, too quiet,
+    distorted or only on one side (the picture helper must be running). Use headphones.
+  - A warning appears at the top when Master has no sound.
 
 Step 6 - Program on a screen (Screens tab)
   - The tab lists the vMix PC's screens (the picture helper must be running).

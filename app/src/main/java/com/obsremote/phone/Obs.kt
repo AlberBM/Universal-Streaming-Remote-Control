@@ -216,6 +216,19 @@ class Obs(val host: String, val port: Int, private val password: String) : Mixer
         return (0 until arr.length()).any { arr.optString(it) == HELPER_HOTKEY }
     }
 
+    // Listening: the same script sends the stream's audio track to the PC helper (no monitoring needed)
+    override suspend fun listenProblem(): String? {
+        val arr = call("GetHotkeyList").optJSONArray("hotkeys")
+        val names = (0 until (arr?.length() ?: 0)).map { arr!!.optString(it) }
+        return when {
+            LISTEN_HOTKEY in names -> null
+            HELPER_HOTKEY in names -> "listen_err_script_old"
+            else -> "listen_err_script"
+        }
+    }
+    override suspend fun listenStarted() { call("TriggerHotkeyByName", JSONObject().put("hotkeyName", LISTEN_HOTKEY)) }
+    override suspend fun listenEnded() { if (alive) call("TriggerHotkeyByName", JSONObject().put("hotkeyName", LISTEN_HOTKEY + "_stop")) }
+
     /** Closes every projector window; needs the PC helper script. */
     override suspend fun closeProjectors() {
         call("TriggerHotkeyByName", JSONObject().put("hotkeyName", HELPER_HOTKEY))
@@ -289,6 +302,7 @@ class Obs(val host: String, val port: Int, private val password: String) : Mixer
 
         private fun sha256(s: String) = MessageDigest.getInstance("SHA-256").digest(s.toByteArray())
         const val HELPER_HOTKEY = "obsremote.close_projectors"
+        const val LISTEN_HOTKEY = "obsremote.listen"
         const val HELPER_URL = "github.com/AlberBM/Universal-Streaming-Remote-Control/releases"
 
         private fun b64(b: ByteArray) = Base64.encodeToString(b, Base64.NO_WRAP)
@@ -358,6 +372,8 @@ data class SceneList(
     val studio: Boolean = false,
     /** vMix overlay channels 1-4: channel to the input on it. null = the mixer has no overlay buttons (OBS). */
     val overlays: Map<Int, String>? = null,
+    /** vMix: each input's Audio and M buttons. null = not shown (OBS). */
+    val sound: Map<String, Sound>? = null,
 )
 
 data class StreamInfo(

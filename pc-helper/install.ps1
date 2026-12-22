@@ -78,7 +78,7 @@ foreach ($file in Get-ChildItem $scenes -Filter *.json) {
 }
 
 Say ""
-Say "Done. The phone's Hide button now works with this OBS." Green
+Say "Done. The phone can now hide projectors and listen to this OBS." Green
 Say "(To remove it later: OBS > Tools > Scripts, select obs-remote-projectors.lua, press the minus button.)"
 
 if ($reopen) {

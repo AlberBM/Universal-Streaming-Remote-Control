@@ -3,13 +3,16 @@
 # snapshot of an input (vMix's own SnapshotInput command), makes it small and sends it
 # to the phone app. Nothing is installed; close this window to stop it.
 #
-#   GET /ping                    -> "obs-remote-vmix-helper 8"
+#   GET /ping                    -> "obs-remote-vmix-helper 9"
 #   GET /update                  -> gets the newest helper from the Stream Control GitHub releases (only
 #                                   from there), replaces this file and restarts (local network only)
 #   GET /obs                     -> OBS's WebSocket port|password from OBS's settings (local network only)
 #   GET /apps                    -> pc|NAME, then obs|installed|open and vmix|installed|open (1 or 0)
 #   GET /open?app=obs (or vmix)  -> opens OBS or vMix on this PC (only these two programs);
 #                                   vMix opens with the preset that was used last
+#   GET /listen?app=vmix (or obs) -> live sound as an endless WAV, not compressed (local network only):
+#                                   vmix = what vMix plays on this PC; obs = the stream's own audio
+#                                   track, sent here by the OBS script (no monitoring needed)
 #   GET /screens                 -> this PC's screens, one per line: number|width|height|main
 #   GET /show?screen=2           -> vMix Fullscreen on, on screen 2, full size, always on top
 #   GET /snap?input=KEY&w=640    -> JPEG of that vMix input (KEY = vMix input key or number)
@@ -17,12 +20,12 @@
 #
 # Several pictures are made at the same time (Program, Preview and the small input
 # pictures), so none of them waits for the others.
-param([int]$Port = 8098, [string]$Vmix = "http://127.0.0.1:8088", [int]$Workers = 6,
+param([int]$Port = 8098, [string]$Vmix = "http://127.0.0.1:8088", [int]$Workers = 10,
       [string]$ObsExe = "", [string]$VmixExe = "", [int]$WaitPid = 0,
       [string]$ReleaseBase = "https://github.com/AlberBM/Universal-Streaming-Remote-Control/releases/latest/download")
 
 # This helper's version. The phone and watch apps ask older helpers to update themselves (/update).
-$HelperVersion = 8
+$HelperVersion = 9
 
 $ErrorActionPreference = "Stop"
 $Host.UI.RawUI.WindowTitle = "Stream Control - PC helper"
@@ -129,17 +132,383 @@ $dir = Join-Path $env:TEMP "obs-remote-vmix"
 New-Item -ItemType Directory -Force $dir | Out-Null
 Get-ChildItem $dir -Filter *.jpg -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
 
+# ---- sound for the phone ----------------------------------------------------------------
+Add-Type @"
+using System; using System.Diagnostics; using System.IO; using System.Net; using System.Net.Sockets;
+using System.Runtime.InteropServices; using System.Threading;
+public static class PcAudio {
+    [StructLayout(LayoutKind.Sequential, Pack = 2)] struct Wfx { public ushort tag, ch; public uint rate, bytes; public ushort align, bits, extra; }
+    [StructLayout(LayoutKind.Sequential)] struct LoopParams { public int type; public uint pid; public int mode; }
+    [StructLayout(LayoutKind.Sequential)] struct Blob { public ushort vt, r1, r2, r3; public int size; public IntPtr data; }
+
+    [ComImport, Guid("72A22D78-CDE4-431D-B8CC-843A71199B6D"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IActivateOp { void GetActivateResult(out int hr, [MarshalAs(UnmanagedType.IUnknown)] out object o); }
+    [ComImport, Guid("41D949AB-9862-444A-80F6-C261334DA5EB"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IActivateDone { void ActivateCompleted(IActivateOp op); }
+    [ComImport, Guid("94EA2B94-E9CC-49E0-C0FF-EE64CA8F5B90"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IAgileObject {}
+    [ComImport, Guid("1CB9AD4C-DBFA-4C32-B178-C2F568A703B2"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IAudioClient {
+        [PreserveSig] int Initialize(int share, uint flags, long buffer, long period, ref Wfx f, IntPtr session);
+        [PreserveSig] int GetBufferSize(out uint n);
+        [PreserveSig] int GetStreamLatency(out long l);
+        [PreserveSig] int GetCurrentPadding(out uint n);
+        [PreserveSig] int IsFormatSupported(int share, IntPtr f, IntPtr closest);
+        [PreserveSig] int GetMixFormat(out IntPtr f);
+        [PreserveSig] int GetDevicePeriod(out long a, out long b);
+        [PreserveSig] int Start();
+        [PreserveSig] int Stop();
+        [PreserveSig] int Reset();
+        [PreserveSig] int SetEventHandle(IntPtr h);
+        [PreserveSig] int GetService(ref Guid id, [MarshalAs(UnmanagedType.IUnknown)] out object o);
+    }
+    [ComImport, Guid("C8ADBD64-E71E-48A0-A4DE-185C395CD317"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface ICapture {
+        [PreserveSig] int GetBuffer(out IntPtr data, out uint frames, out uint flags, out ulong pos, out ulong qpc);
+        [PreserveSig] int ReleaseBuffer(uint frames);
+        [PreserveSig] int GetNextPacketSize(out uint frames);
+    }
+    [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class DeviceEnumerator {}
+    [ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IEnumerator { void EnumAudioEndpoints(int flow, uint mask, out IntPtr list); void GetDefaultAudioEndpoint(int flow, int role, out IDevice d); }
+    [ComImport, Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IDevice { void Activate(ref Guid id, uint ctx, IntPtr p, [MarshalAs(UnmanagedType.IUnknown)] out object o); }
+    [DllImport("Mmdevapi.dll", ExactSpelling = true, PreserveSig = false)]
+    static extern void ActivateAudioInterfaceAsync([MarshalAs(UnmanagedType.LPWStr)] string path, ref Guid id, IntPtr p, IActivateDone done, out IActivateOp op);
+
+    class Done : IActivateDone, IAgileObject {
+        public ManualResetEvent Ready = new ManualResetEvent(false);
+        public void ActivateCompleted(IActivateOp op) { Ready.Set(); }
+    }
+
+    const int RATE = 48000;
+    static int listeners = 0;
+
+    static byte[] WavHeader() {
+        var m = new MemoryStream(); var w = new BinaryWriter(m); var a = System.Text.Encoding.ASCII;
+        w.Write(a.GetBytes("RIFF")); w.Write(-1); w.Write(a.GetBytes("WAVEfmt ")); w.Write(16);
+        w.Write((short)1); w.Write((short)2); w.Write(RATE); w.Write(RATE * 4); w.Write((short)4); w.Write((short)16);
+        w.Write(a.GetBytes("data")); w.Write(-1);
+        return m.ToArray();
+    }
+
+    static IAudioClient Open(uint pid) {
+        var f = new Wfx { tag = 1, ch = 2, rate = RATE, bytes = RATE * 4, align = 4, bits = 16, extra = 0 };
+        var id = typeof(IAudioClient).GUID;
+        const uint FLAGS = 0x00020000 | 0x80000000 | 0x08000000;     // loopback, convert to our format
+        // only the sound of this program, on whichever sound card it plays (Windows 10 2004 and newer)
+        try {
+            var lp = new LoopParams { type = 1, pid = pid, mode = 0 };
+            IntPtr a = Marshal.AllocHGlobal(12), b = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(Blob)));
+            try {
+                Marshal.StructureToPtr(lp, a, false);
+                Marshal.StructureToPtr(new Blob { vt = 65, size = 12, data = a }, b, false);
+                var done = new Done(); IActivateOp op;
+                ActivateAudioInterfaceAsync("VAD\\Process_Loopback", ref id, b, done, out op);
+                if (done.Ready.WaitOne(3000)) {
+                    int hr; object o; op.GetActivateResult(out hr, out o);
+                    if (hr >= 0) { var c = (IAudioClient)o; if (c.Initialize(0, FLAGS, 2000000, 0, ref f, IntPtr.Zero) >= 0) return c; }
+                }
+            } finally { Marshal.FreeHGlobal(a); Marshal.FreeHGlobal(b); }
+        } catch {}
+        // older Windows: everything the PC plays on its default sound card
+        IDevice d; object x;
+        ((IEnumerator)new DeviceEnumerator()).GetDefaultAudioEndpoint(0, 0, out d);
+        d.Activate(ref id, 23, IntPtr.Zero, out x);
+        var e = (IAudioClient)x;
+        Marshal.ThrowExceptionForHR(e.Initialize(0, FLAGS, 2000000, 0, ref f, IntPtr.Zero));
+        return e;
+    }
+
+    /** What the program pid plays, sent until the phone hangs up. False: could not start (nothing was sent). */
+    public static bool SendProgram(uint pid, Stream to, byte[] httpHead) {
+        if (Interlocked.Increment(ref listeners) > 3) { Interlocked.Decrement(ref listeners); return false; }
+        bool started = false;
+        var t = new Thread(() => {
+            IAudioClient c = null;
+            try {
+                c = Open(pid);
+                object o; var id = typeof(ICapture).GUID;
+                Marshal.ThrowExceptionForHR(c.GetService(ref id, out o));
+                var cap = (ICapture)o;
+                Marshal.ThrowExceptionForHR(c.Start());
+                started = true;
+                to.Write(httpHead, 0, httpHead.Length);
+                var h = WavHeader(); to.Write(h, 0, h.Length);
+                var clock = Stopwatch.StartNew(); long sent = 0; var buf = new byte[RATE * 4];
+                while (true) {
+                    int n = 0; uint frames;
+                    while (n < buf.Length / 2 && cap.GetNextPacketSize(out frames) >= 0 && frames > 0) {
+                        IntPtr p; uint flags; ulong a, b;
+                        if (cap.GetBuffer(out p, out frames, out flags, out a, out b) != 0) break;
+                        int len = Math.Min((int)frames * 4, buf.Length - n);
+                        if ((flags & 2) != 0) Array.Clear(buf, n, len); else Marshal.Copy(p, buf, n, len);
+                        n += len; cap.ReleaseBuffer(frames);
+                    }
+                    sent += n / 4;
+                    // Windows gives nothing while the program is silent: send silence, so the phone stays in time
+                    long due = clock.ElapsedMilliseconds * RATE / 1000 - RATE / 5;
+                    if (n == 0 && sent < due) {
+                        n = (int)Math.Min((due - sent) * 4, buf.Length); Array.Clear(buf, 0, n); sent += n / 4;
+                    }
+                    if (n > 0) to.Write(buf, 0, n); else Thread.Sleep(8);
+                }
+            } catch {}                                  // the phone hung up
+            finally { try { if (c != null) { c.Stop(); Marshal.ReleaseComObject(c); } } catch {} }
+        });
+        t.SetApartmentState(ApartmentState.MTA); t.IsBackground = true; t.Start(); t.Join();
+        Interlocked.Decrement(ref listeners);
+        return started;
+    }
+
+    /** OBS's stream track: the OBS script connects to 127.0.0.1:port and sends a WAV; pass it on. */
+    public static int SendObs(int port, Stream to, byte[] httpHead) {
+        var l = new TcpListener(IPAddress.Loopback, port);
+        try { l.Start(1); } catch { return -1; }        // somebody listens already
+        try {
+            to.Write(httpHead, 0, httpHead.Length);     // the phone now asks OBS to start sending
+            for (int i = 0; i < 400 && !l.Pending(); i++) Thread.Sleep(20);
+            if (!l.Pending()) return 0;
+            using (var c = l.AcceptTcpClient()) {
+                c.ReceiveTimeout = 5000;
+                var s = c.GetStream(); var buf = new byte[32768]; int n;
+                while ((n = s.Read(buf, 0, buf.Length)) > 0) to.Write(buf, 0, n);
+            }
+        } catch {} finally { l.Stop(); }
+        return 1;
+    }
+}
+"@
+
+# ---- the OBS script (same as obs-remote-projectors.lua) ---------------------------------
+# When it is installed in OBS, keep it the same as this one: OBS uses it from its next start.
+$ObsScript = @'
+--[[
+OBS Remote helper: lets the Stream Control phone app close projector windows
+and listen to the sound OBS streams.
+
+OBS can open a projector when an app asks over obs-websocket, but it has no
+way to close one. This script adds a hotkey, "OBS Remote: close projectors",
+that closes every OBS projector window. The phone presses it over
+obs-websocket (TriggerHotkeyByName), so no key needs to be assigned.
+
+Listening: the hotkey "OBS Remote: listen" sends the stream's own audio track
+to the PC helper on this same PC (127.0.0.1:8099), which passes it to the phone.
+It does not use OBS's audio monitoring and changes nothing in the stream or in
+OBS's settings. It stops by itself when the phone stops listening.
+]]
+
+obs = obslua
+local ffi = require("ffi")
+
+HOTKEY_NAME = "obsremote.close_projectors"
+local hotkey_id = nil
+
+ffi.cdef[[
+typedef void* HWND;
+typedef unsigned int UINT;
+typedef unsigned long DWORD;
+HWND FindWindowExW(HWND parent, HWND after, const void* cls, const void* title);
+int GetWindowTextW(HWND hwnd, uint16_t* buf, int max);
+int IsWindowVisible(HWND hwnd);
+DWORD GetWindowThreadProcessId(HWND hwnd, DWORD* pid);
+int PostMessageW(HWND hwnd, UINT msg, uintptr_t w, intptr_t l);
+DWORD GetCurrentProcessId(void);
+int WideCharToMultiByte(UINT cp, DWORD flags, const uint16_t* w, int wlen,
+                        char* out, int outlen, const void* def, int* used);
+]]
+local user32 = ffi.load("user32")
+local kernel32 = ffi.load("kernel32")
+
+-- Titles start with the word "Projector" in the language OBS is shown in.
+local prefixes = { "Projector", "Fullscreen Projector", "Windowed Projector" }
+
+local function read_title_word(path)
+    local f = io.open(path, "r")
+    if not f then return nil end
+    for line in f:lines() do
+        local v = line:match('^Projector%.Title="(.-)"')
+        if v then f:close(); return v end
+    end
+    f:close()
+    return nil
+end
+
+local function load_prefixes()
+    local locale = obs.obs_get_locale() or "en-US"
+    -- the script runs with OBS's bin/64bit folder as the working folder
+    for _, base in ipairs({ "../../data/obs-studio/locale/", "data/obs-studio/locale/" }) do
+        local word = read_title_word(base .. locale .. ".ini")
+        if word and word ~= "" then
+            table.insert(prefixes, 1, word)
+            return
+        end
+    end
+end
+
+local function utf8(buf, n)
+    local size = kernel32.WideCharToMultiByte(65001, 0, buf, n, nil, 0, nil, nil)
+    local out = ffi.new("char[?]", size + 1)
+    kernel32.WideCharToMultiByte(65001, 0, buf, n, out, size, nil, nil)
+    return ffi.string(out, size)
+end
+
+local function starts_with(s, p)
+    return s:sub(1, #p) == p
+end
+
+local function close_projectors()
+    local me = kernel32.GetCurrentProcessId()
+    local pid = ffi.new("DWORD[1]")
+    local buf = ffi.new("uint16_t[512]")
+    local found = {}
+    local hwnd = user32.FindWindowExW(nil, nil, nil, nil)
+    while hwnd ~= nil do
+        user32.GetWindowThreadProcessId(hwnd, pid)
+        if pid[0] == me and user32.IsWindowVisible(hwnd) ~= 0 then
+            local n = user32.GetWindowTextW(hwnd, buf, 512)
+            if n > 0 then
+                local title = utf8(buf, n)
+                if not starts_with(title, "OBS ") then
+                    for _, p in ipairs(prefixes) do
+                        if starts_with(title, p) then
+                            table.insert(found, hwnd)
+                            break
+                        end
+                    end
+                end
+            end
+        end
+        hwnd = user32.FindWindowExW(nil, hwnd, nil, nil)
+    end
+    for _, h in ipairs(found) do
+        user32.PostMessageW(h, 0x0010, 0, 0) -- WM_CLOSE, as if its X was pressed
+    end
+    obs.script_log(obs.LOG_INFO, "closed " .. #found .. " projector window(s)")
+end
+
+-- ---- listen on the phone -------------------------------------------------------------
+LISTEN_NAME = "obsremote.listen"
+LISTEN_STOP_NAME = "obsremote.listen_stop"
+LISTEN_URL = "tcp://127.0.0.1:8099?timeout=3000000"
+local listen_out = nil
+
+-- the audio track that goes to the stream: 1, unless Advanced output mode uses another
+local function stream_track()
+    local track = 1
+    pcall(function()
+        local cfg = obs.obs_frontend_get_profile_config()
+        if obs.config_get_string(cfg, "Output", "Mode") == "Advanced" then
+            track = tonumber(obs.config_get_int(cfg, "AdvOut", "TrackIndex")) or 1
+        end
+    end)
+    if track < 1 or track > 6 then track = 1 end
+    return track
+end
+
+local function listen_stop()
+    obs.timer_remove(listen_check)
+    if listen_out ~= nil then
+        obs.obs_output_stop(listen_out)
+        obs.obs_output_release(listen_out)
+        listen_out = nil
+    end
+end
+
+-- the phone went away: the connection to the helper closed and the output stopped
+function listen_check()
+    if listen_out ~= nil and not obs.obs_output_active(listen_out) then listen_stop() end
+end
+
+local function listen_start()
+    listen_stop()
+    local track = stream_track()
+    local s = obs.obs_data_create()
+    obs.obs_data_set_string(s, "url", LISTEN_URL)
+    obs.obs_data_set_string(s, "format_name", "wav")         -- sound only, not compressed
+    obs.obs_data_set_string(s, "muxer_settings", "flush_packets=1")
+    listen_out = obs.obs_output_create("ffmpeg_output", "obsremote_listen", s, nil)
+    obs.obs_data_release(s)
+    if listen_out == nil then return end
+    obs.obs_output_set_mixers(listen_out, 2 ^ (track - 1))
+    obs.obs_output_set_media(listen_out, obs.obs_get_video(), obs.obs_get_audio())
+    if obs.obs_output_start(listen_out) then
+        obs.timer_add(listen_check, 1000)
+    else
+        obs.script_log(obs.LOG_WARNING, "listen: could not start")
+        listen_stop()
+    end
+end
+
+local function on_listen(pressed) if pressed then listen_start() end end
+local function on_listen_stop(pressed) if pressed then listen_stop() end end
+
+function script_unload()
+    listen_stop()
+end
+
+local function on_hotkey(pressed)
+    if pressed then close_projectors() end
+end
+
+function script_description()
+    return "<b>OBS Remote helper</b><br>Lets the OBS Remote phone app hide (close) projector windows and listen to the stream's sound."
+end
+
+function script_load(settings)
+    load_prefixes()
+    hotkey_id = obs.obs_hotkey_register_frontend(HOTKEY_NAME, "OBS Remote: close projectors", on_hotkey)
+    local saved = obs.obs_data_get_array(settings, HOTKEY_NAME)
+    obs.obs_hotkey_load(hotkey_id, saved)
+    obs.obs_data_array_release(saved)
+    -- pressed by the phone app only; no key is saved for these two
+    obs.obs_hotkey_register_frontend(LISTEN_NAME, "OBS Remote: listen on the phone", on_listen)
+    obs.obs_hotkey_register_frontend(LISTEN_STOP_NAME, "OBS Remote: stop listening", on_listen_stop)
+end
+
+function script_save(settings)
+    local saved = obs.obs_hotkey_save(hotkey_id)
+    obs.obs_data_set_array(settings, HOTKEY_NAME, saved)
+    obs.obs_data_array_release(saved)
+end
+'@  # end of the OBS script
+function Update-ObsScript {
+    $roots = @(Join-Path $env:APPDATA "obs-studio")
+    if ($ObsExe) { $roots += Join-Path (Split-Path (Split-Path (Split-Path $ObsExe))) "config\obs-studio" }
+    foreach ($r in $roots) {
+        $f = Join-Path $r "scripts\obs-remote-projectors.lua"
+        try {
+            if (-not (Test-Path -LiteralPath $f)) { continue }
+            $want = $ObsScript -replace "`r`n", "`n"
+            if (([System.IO.File]::ReadAllText($f) -replace "`r`n", "`n").TrimEnd() -ne $want.TrimEnd()) {
+                [System.IO.File]::WriteAllText($f, $want + "`n", (New-Object System.Text.UTF8Encoding $false))
+                Write-Host " OBS script updated. If OBS is open, close and open it once." -ForegroundColor Yellow
+            }
+        } catch { Write-Host " Could not update the OBS script: $($_.Exception.Message)" -ForegroundColor Yellow }
+    }
+}
+Update-ObsScript
+
 # ---- one request, run on its own worker thread ----------------------------------------
 $handler = {
     param($client, [string]$Vmix, [string]$dir, $gate, $apps, $self)
     Add-Type -AssemblyName System.Drawing
 
     function Send($stream, [int]$code, [string]$type, [byte[]]$body) {
-        $reason = @{ 200 = "OK"; 404 = "Not Found"; 503 = "Unavailable" }[$code]
+        $reason = @{ 200 = "OK"; 403 = "Forbidden"; 500 = "Error"; 404 = "Not Found"; 503 = "Unavailable" }[$code]
         $head = "HTTP/1.1 $code $reason`r`nContent-Type: $type`r`nContent-Length: $($body.Length)`r`nCache-Control: no-store`r`nConnection: close`r`n`r`n"
         $h = [System.Text.Encoding]::ASCII.GetBytes($head)
         $stream.Write($h, 0, $h.Length)
         $stream.Write($body, 0, $body.Length)
+    }
+
+    # the phone's own network only (also Tailscale's addresses)
+    function Test-Local {
+        $from = $client.Client.RemoteEndPoint.Address
+        if ($from.IsIPv4MappedToIPv6) { $from = $from.MapToIPv4() }
+        $b = $from.GetAddressBytes()
+        return [System.Net.IPAddress]::IsLoopback($from) -or $b[0] -eq 10 -or ($b[0] -eq 192 -and $b[1] -eq 168) -or
+               ($b[0] -eq 172 -and $b[1] -ge 16 -and $b[1] -le 31) -or ($b[0] -eq 100 -and $b[1] -ge 64 -and $b[1] -le 127)
     }
 
     function Get-Snapshot([string]$inp, [int]$width) {
@@ -334,6 +703,21 @@ $handler = {
                 }
             }
             return 0
+        } elseif ($path -eq "/listen") {
+            if (-not (Test-Local)) { Send $stream 403 "text/plain" ([System.Text.Encoding]::ASCII.GetBytes("local network only")); return 0 }
+            $client.NoDelay = $true
+            $head = [System.Text.Encoding]::ASCII.GetBytes("HTTP/1.1 200 OK`r`nContent-Type: audio/wav`r`nCache-Control: no-store`r`nConnection: close`r`n`r`n")
+            $who = $client.Client.RemoteEndPoint.Address
+            if ($query["app"] -eq "obs") {
+                [Console]::WriteLine((" {0}  {1} is listening to OBS" -f (Get-Date -Format HH:mm:ss), $who))
+                if ([PcAudio]::SendObs(8099, $stream, $head) -lt 0) { Send $stream 503 "text/plain" ([System.Text.Encoding]::ASCII.GetBytes("busy")) }
+            } else {
+                $p = Get-Process vMix64, vMix -ErrorAction SilentlyContinue | Select-Object -First 1
+                if (-not $p) { Send $stream 404 "text/plain" ([System.Text.Encoding]::ASCII.GetBytes("vMix is not open")); return 0 }
+                [Console]::WriteLine((" {0}  {1} is listening to vMix" -f (Get-Date -Format HH:mm:ss), $who))
+                if (-not [PcAudio]::SendProgram([uint32]$p.Id, $stream, $head)) { Send $stream 503 "text/plain" ([System.Text.Encoding]::ASCII.GetBytes("no sound device")) }
+            }
+            return 0
         } elseif ($path -eq "/screens") {
             # one line per screen: number|width|height|main   (number = Windows' display number)
             $lines = foreach ($s in [System.Windows.Forms.Screen]::AllScreens) {
@@ -446,6 +830,7 @@ $pool.Open()
 Write-Host ""
 Write-Host " Stream Control - PC helper is running." -ForegroundColor Green
 Write-Host " The phone can open OBS or vMix on this PC, and shows live pictures from vMix."
+Write-Host " The phone can also listen to the sound of vMix or OBS (this window says when it does)."
 Write-Host (" OBS:  {0}" -f $(if ($apps.obs) { $apps.obs } else { "not installed" })) -ForegroundColor DarkGray
 Write-Host (" vMix: {0}" -f $(if ($apps.vmix) { $apps.vmix } else { "not installed" })) -ForegroundColor DarkGray
 Write-Host " Keep this window open (you can minimise it). Close it to stop."

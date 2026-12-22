@@ -43,7 +43,7 @@ class Vmix(val host: String, val port: Int, private val user: String, private va
         private set
 
     private class Input(val key: String, val number: Int, val title: String, val type: String,
-                        val audio: Boolean, val muted: Boolean, val volume: Double,
+                        val audio: Boolean, val muted: Boolean, val master: Boolean, val volume: Double,
                         val meter1: Double, val meter2: Double)
 
     private class State(val inputs: List<Input>, val preview: Int, val active: Int,
@@ -54,6 +54,7 @@ class Vmix(val host: String, val port: Int, private val user: String, private va
     @Volatile private var last: State? = null
     @Volatile private var names: Map<String, Input> = emptyMap()     // shown name -> input
     @Volatile private var streamSince = 0L
+    @Volatile private var soundAt = 0L          // when Master last had sound (above -60 dB)
 
     // ---- talking to vMix ---------------------------------------------------------------------
     private fun request(url: String): Request {
@@ -86,6 +87,9 @@ class Vmix(val host: String, val port: Int, private val user: String, private va
             alive = false; throw IOException(e.message ?: "vMix")
         }
         last = s
+        val now = System.currentTimeMillis()
+        // a pause in speech is normal: Master counts as silent only after a while without any sound
+        if (soundAt == 0L || (!s.masterMuted && maxOf(s.master1, s.master2) > 0.001)) soundAt = now
         if (s.streaming && streamSince == 0L) streamSince = System.currentTimeMillis()
         if (!s.streaming) streamSince = 0L
         return s
@@ -149,7 +153,25 @@ class Vmix(val host: String, val port: Int, private val user: String, private va
         val overlays = HashMap<Int, String>()
         for ((ch, number) in s.overlays) if (ch in 1..OVERLAYS)
             map.entries.firstOrNull { it.value.number == number }?.let { overlays[ch] = it.key }
-        return SceneList(map.keys.toList(), program, preview, studio = true, overlays = overlays)
+        return SceneList(map.keys.toList(), program, preview, studio = true, overlays = overlays,
+            sound = map.mapValues { (_, i) -> Sound(i.audio, i.audio && !i.muted, i.master) })
+    }
+
+    // the same buttons as in vMix: Audio (green) on the input, and M in the Audio Mixer
+    override suspend fun setInputAudio(scene: String, on: Boolean) = fn(if (on) "AudioOn" else "AudioOff", "Input" to key(scene))
+    override suspend fun setInputMaster(scene: String, on: Boolean) =
+        fn(if (on) "AudioBusOn" else "AudioBusOff", "Input" to key(scene), "Value" to "M")
+    override suspend fun masterAudioOn() = fn("MasterAudioOn")
+
+    override fun masterProblem(): String? {
+        val s = last ?: return null
+        return when {
+            s.masterMuted -> "muted"
+            s.masterVolume <= 0.0 -> "volume"
+            System.currentTimeMillis() - soundAt < SILENT_MS -> null
+            s.inputs.none { it.audio && !it.muted && it.master } -> "inputs"
+            else -> "silent"
+        }
     }
 
     /** vMix's own overlay buttons: OverlayInput1..4 bring the input in, or take it out if it is already on. */
@@ -265,6 +287,8 @@ class Vmix(val host: String, val port: Int, private val user: String, private va
     companion object {
         const val DEFAULT_PORT = 8088
         const val HELPER_PORT = 8098
+        /** Master without any sound for this long: warn. */
+        const val SILENT_MS = 10_000L
         /** Overlay buttons shown on each input, like vMix's 1 2 3 4. */
         const val OVERLAYS = 4
         /** Monitor index meaning "the screen chosen in vMix's settings" (no helper to choose). */
@@ -307,6 +331,7 @@ class Vmix(val host: String, val port: Int, private val user: String, private va
                             "input" -> if (p.depth == 3) inputs += Input(
                                 a("key") ?: "", a("number")?.toIntOrNull() ?: 0, a("title") ?: "", a("type") ?: "",
                                 audio = a("muted") != null, muted = a("muted") == "True",
+                                master = a("audiobusses")?.split(',')?.any { it.trim() == "M" } ?: true,
                                 volume = a("volume")?.toDoubleOrNull() ?: 100.0,
                                 meter1 = a("meterF1")?.toDoubleOrNull() ?: 0.0, meter2 = a("meterF2")?.toDoubleOrNull() ?: 0.0)
                             "master" -> {

@@ -11,7 +11,8 @@ The app shows English or Arabic, following the phone's language (it can also be 
 - **Finds OBS or vMix by itself** on the Wi-Fi. For OBS you can also scan the QR code in OBS's WebSocket "Show Connect Info".
 - **Switcher:** live pictures of every scene or input, Preview and Program, and a TAKE button (cut or transition). Works with OBS Studio Mode on or off.
 - **vMix overlays:** overlay buttons 1–4 for each input.
-- **Audio:** live sound meters, with MUTED shown in red.
+- **Audio:** live sound meters, with MUTED shown in red. **Listen on the phone** plays the program sound of vMix, or the sound OBS sends to the stream, and says if it is good, too quiet, distorted or only on one side.
+- **vMix sound:** Audio and M (Master) buttons for each input, and a warning when Master has no sound.
 - **Screens:** show the Program output full screen on any monitor or TV connected to the PC, or in a window, and hide it again.
 - **Stream:** start and end the live stream (it asks "Are you sure?" first) and set a new stream key and server from the phone.
 - **Open OBS or vMix on the PC** from the phone when they are closed. vMix opens with the preset you used last.
@@ -21,8 +22,8 @@ The app shows English or Arabic, following the phone's language (it can also be 
 
 Some features need a small helper on the PC. Both are on the Releases page, with instructions inside:
 
-- **OBS-Remote-PC-Helper.zip** – an OBS script that lets the phone hide the Program projector, and a small helper that lets the phone open OBS.
-- **OBS-Remote-vMix-Picture-Helper.zip** – vMix's remote API sends no pictures, so this helper makes the live pictures for the phone. It also places the Program output on the chosen screen and lets the phone open vMix.
+- **OBS-Remote-PC-Helper.zip** – an OBS script that lets the phone hide the Program projector and listen to the stream's sound, and a small helper that lets the phone open OBS.
+- **OBS-Remote-vMix-Picture-Helper.zip** – vMix's remote API sends no pictures, so this helper makes the live pictures for the phone. It also sends vMix's sound to the phone, places the Program output on the chosen screen and lets the phone open vMix.
 
 The helpers can only open OBS or vMix, nothing else.
 

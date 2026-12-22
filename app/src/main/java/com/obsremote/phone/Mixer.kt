@@ -38,6 +38,20 @@ interface Mixer {
     /** Muted? and fader level in dB. */
     suspend fun audioState(input: String): Pair<Boolean, Double>
 
+    /** vMix: the input's Audio button (all its sound), and its M button (send it to Master = the stream). */
+    suspend fun setInputAudio(scene: String, on: Boolean) {}
+    suspend fun setInputMaster(scene: String, on: Boolean) {}
+    suspend fun masterAudioOn() {}
+    /** Why no sound goes out of Master: "muted", "volume", "inputs" (all off), "silent"; null = fine or unknown. */
+    fun masterProblem(): String? = null
+
+    // ---- listening on the phone (Listen.kt) ----
+    /** A word key when listening cannot work yet, else null. */
+    suspend fun listenProblem(): String? = null
+    /** The helper is waiting for the sound: start sending it. */
+    suspend fun listenStarted() {}
+    suspend fun listenEnded() {}
+
     // ---- Program on a screen ----
     suspend fun monitors(): List<Monitor>
     /** Program full screen on a display, or in a window when monitor is -1. */
@@ -48,6 +62,9 @@ interface Mixer {
     /** The size the mixer draws its picture at. */
     suspend fun canvas(): Pair<Int, Int>
 }
+
+/** An input's sound in vMix: does it have any, is its Audio button on, does it go to Master. */
+data class Sound(val has: Boolean, val on: Boolean, val master: Boolean)
 
 /** Stream destination: service name (OBS's list, e.g. "YouTube - RTMPS"; blank = custom), server, key. */
 data class StreamTarget(val service: String, val server: String, val key: String)

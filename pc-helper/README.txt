@@ -22,6 +22,12 @@ Open OBS from the phone (optional):
   Stop that: Win+R > shell:startup > delete "Stream Control PC helper".
   It only ever opens OBS or vMix (port 8098); the phone cannot run anything else.
 
+Listen to OBS from the phone (Audio tab):
+  Needs both parts above: the script in OBS and "Start PC helper" running. You hear the sound
+  OBS sends to the stream; OBS's monitoring is not used and the stream is not changed.
+  Only devices on the same network can listen, and this window says when somebody does.
+  After the helper updates the script, close OBS and open it once.
+
 The helper updates itself (from version 8):
   When the phone or watch app finds the helper on the Wi-Fi, it asks it to fetch the newest
   helper from the Stream Control releases on GitHub. If there is a newer one, the helper

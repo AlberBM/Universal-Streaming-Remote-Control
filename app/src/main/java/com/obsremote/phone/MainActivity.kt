@@ -185,8 +185,8 @@ private val WORDS = mapOf(
     "no_picture" to ("No picture" to "لا توجد صورة"),
     "hint" to ("Tap a scene to put it in Preview, then TAKE. Hold a scene to switch straight to it. Tap a big picture to enlarge it." to
             "اضغط على مشهد لوضعه في المعاينة ثم اضغط إرسال للبث. اضغط مطولًا على مشهد للتحويل إليه مباشرة. اضغط على صورة كبيرة لتكبيرها."),
-    "hint_vmix" to ("Tap an input to put it in Preview, then TAKE. Hold an input to cut straight to it. 1 2 3 4 under an input put it on that overlay or take it off, like vMix." to
-            "اضغط على مدخل لوضعه في المعاينة ثم اضغط إرسال للبث. اضغط مطولًا على مدخل للتحويل إليه مباشرة. الأزرار 1 2 3 4 تحت المدخل تضعه على تلك الطبقة (Overlay) أو تزيله، مثل vMix."),
+    "hint_vmix" to ("Tap an input to put it in Preview, then TAKE. Hold an input to cut straight to it. 1 2 3 4 under an input put it on that overlay or take it off. Audio = its sound on or off, M = its sound goes to the stream." to
+            "اضغط على مدخل لوضعه في المعاينة ثم اضغط إرسال للبث. اضغط مطولًا على مدخل للتحويل إليه مباشرة. الأزرار 1 2 3 4 تحت المدخل تضعه على تلك الطبقة (Overlay) أو تزيله. زر الصوت يفتح صوته أو يغلقه، و M يرسل صوته إلى البث."),
     "lost" to ("Connection lost - trying again..." to "انقطع الاتصال - جارٍ المحاولة..."),
     "disconnect" to ("Disconnect" to "قطع الاتصال"),
     "both" to ("Both" to "الاثنين"),
@@ -234,6 +234,49 @@ private val WORDS = mapOf(
             "مستوى الصوت مباشرة. تكلم أو شغّل صوتًا: يجب أن تتحرك الأشرطة."),
     "audio_none" to ("No sound sources are active." to "لا توجد مصادر صوت نشطة."),
     "muted" to ("MUTED" to "مكتوم"),
+    "vm_audio" to ("Audio" to "الصوت"),
+    "vm_no_audio" to ("no audio" to "بلا صوت"),
+    "vm_audio_on" to ("Audio is ON" to "الصوت يعمل"),
+    "vm_audio_off" to ("Audio is OFF" to "الصوت مغلق"),
+    "vm_master_on" to ("M: goes to the stream" to "M: يصل إلى البث"),
+    "vm_master_off" to ("M: not in the stream" to "M: لا يصل إلى البث"),
+    "vm_off_title" to ("Turn off the sound of {x}?" to "إيقاف صوت {x}؟"),
+    "vm_off_note" to ("You are live: viewers will stop hearing it at once." to "أنت على الهواء: سيتوقف المشاهدون عن سماعه فوراً."),
+    "vm_off_yes" to ("Turn off" to "إيقاف"),
+    "mw_muted" to ("Master is muted in vMix: the stream has no sound." to "Master مكتوم في vMix: البث بلا صوت."),
+    "mw_volume" to ("Master volume is at zero in vMix: the stream has no sound." to "مستوى Master صفر في vMix: البث بلا صوت."),
+    "mw_inputs" to ("No sound in Master: no input has both Audio and M on." to "لا يوجد صوت في Master: لا يوجد مدخل صوته مفتوح ومعه M."),
+    "mw_silent" to ("No sound in Master for 10 seconds or more. Check the microphone or the camera's Line in cable." to
+            "لا يوجد صوت في Master منذ 10 ثوانٍ أو أكثر. تأكد من الميكروفون أو كابل Line in في الكاميرا."),
+    "mw_turn_on" to ("Turn on" to "تشغيل"),
+    "mw_open" to ("Open Audio" to "افتح الصوت"),
+    "listen" to ("Listen on the phone" to "استمع من الموبايل"),
+    "listen_stop" to ("Stop listening" to "أوقف الاستماع"),
+    "listen_starting" to ("Connecting to the sound..." to "جارٍ الاتصال بالصوت..."),
+    "listen_note_vmix" to ("Hear what vMix plays on the PC, in full quality. Use headphones near the microphones, or it will whistle." to
+            "اسمع ما يشغّله vMix على الكمبيوتر بجودة كاملة. استخدم سماعة رأس قرب الميكروفونات حتى لا يحدث صفير."),
+    "listen_note_obs" to ("Hear the sound OBS sends to the stream, in full quality (no monitoring needed). Use headphones near the microphones, or it will whistle." to
+            "اسمع الصوت الذي يرسله OBS إلى البث بجودة كاملة (بدون Monitoring). استخدم سماعة رأس قرب الميكروفونات حتى لا يحدث صفير."),
+    "lv_" to ("Checking the sound..." to "جارٍ فحص الصوت..."),
+    "lv_good" to ("Sound is working, level is good" to "الصوت يعمل والمستوى جيد"),
+    "lv_none" to ("No sound" to "لا يوجد صوت"),
+    "lv_quiet" to ("Too quiet: turn it up" to "الصوت منخفض جداً: ارفعه"),
+    "lv_loud" to ("Too loud: the sound is distorted, turn it down" to "الصوت عالٍ جداً ومشوّه: اخفضه"),
+    "lv_left" to ("Only the left side has sound" to "الصوت في الجهة اليسرى فقط"),
+    "lv_right" to ("Only the right side has sound" to "الصوت في الجهة اليمنى فقط"),
+    "lv_vmix_quiet_pc" to ("Master has sound, but vMix is not playing it on the PC. In vMix: Settings > Audio Outputs, choose a device for Master." to
+            "يوجد صوت في Master لكن vMix لا يشغّله على الكمبيوتر. في vMix: ‏Settings > Audio Outputs واختر جهازاً لـ Master."),
+    "listen_err_helper" to ("The PC helper did not answer. Start it on the PC." to "أداة الكمبيوتر لم ترد. شغّلها على الكمبيوتر."),
+    "listen_err_old" to ("The PC helper is too old for listening (version 9 needed). Download the new one from {x}" to
+            "أداة الكمبيوتر قديمة ولا تدعم الاستماع (مطلوب الإصدار 9). نزّل الجديدة من {x}"),
+    "listen_err_vmix" to ("vMix is not open on that PC." to "vMix ليس مفتوحاً على هذا الكمبيوتر."),
+    "listen_err_busy" to ("Another phone is listening now." to "موبايل آخر يستمع الآن."),
+    "listen_err_device" to ("The PC could not capture the sound. Is a sound device connected?" to "تعذّر التقاط الصوت من الكمبيوتر. هل يوجد جهاز صوت متصل؟"),
+    "listen_err_script" to ("On the OBS PC, run \"Install OBS Remote helper\" once (in OBS-Remote-PC-Helper.zip from {x})." to
+            "على كمبيوتر OBS شغّل \"Install OBS Remote helper\" مرة واحدة (داخل OBS-Remote-PC-Helper.zip من {x})."),
+    "listen_err_script_old" to ("Close OBS and open it once, so it loads the new listening script. The newest PC helper must have run first." to
+            "أغلق OBS وافتحه مرة واحدة ليحمّل سكربت الاستماع الجديد. يجب أن تكون أحدث أداة كمبيوتر قد عملت أولاً."),
+    "listen_err_lost" to ("The sound stopped. Press Listen to try again." to "توقف الصوت. اضغط استماع للمحاولة مرة أخرى."),
     "silent" to ("No sound" to "لا يوجد صوت"),
     "bitrate" to ("Bitrate" to "معدل البث"),
     "dropped" to ("Dropped frames" to "إطارات مفقودة"),
@@ -667,6 +710,10 @@ private fun ControlScreen(target: Target, lang: String, onLeave: (String) -> Uni
     val haptic = LocalHapticFeedback.current
 
     val ctx = LocalContext.current
+    val listener = remember { Listener(scope, ctx) }
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_STOP) { if (listener.on) listener.stop() }
+    var masterProblem by remember { mutableStateOf<String?>(null) }      // vMix: no sound in Master
+    var turnOff by remember { mutableStateOf<Pair<String, Boolean>?>(null) }   // input, true = its M button
     LaunchedEffect(Unit) {
         PcHelper.keepUpdated(target.host)?.let { v ->
             android.widget.Toast.makeText(ctx, w("helper_updated", lang).replace("{v}", v), android.widget.Toast.LENGTH_LONG).show()
@@ -690,6 +737,7 @@ private fun ControlScreen(target: Target, lang: String, onLeave: (String) -> Uni
                 var n = 0
                 while (isActive && o.alive) {
                     scenes = o.scenes()
+                    masterProblem = o.masterProblem()
                     if (n++ % 3 == 0) stream = o.stream()
                     delay(350)
                 }
@@ -710,12 +758,13 @@ private fun ControlScreen(target: Target, lang: String, onLeave: (String) -> Uni
                 // fall through: try again
             }
             obs = null
+            masterProblem = null
             o.close()
             lost = true
             delay(2000)
         }
     }
-    DisposableEffectClose { obs?.close() }
+    DisposableEffectClose { listener.stop(); obs?.close() }
 
     // connection lost because OBS / vMix was closed? The PC helper (if it runs there) can open it again
     var pcClosed by remember { mutableStateOf<PcHelper.Pc?>(null) }
@@ -806,6 +855,28 @@ private fun ControlScreen(target: Target, lang: String, onLeave: (String) -> Uni
         }
     }
 
+    // vMix's Audio and M buttons. Turning one off while live asks first.
+    fun sound(scene: String, master: Boolean, on: Boolean) {
+        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        if (!on && stream.active) turnOff = scene to master
+        else act { if (master) setInputMaster(scene, on) else setInputAudio(scene, on) }
+    }
+    turnOff?.let { (scene, master) ->
+        AlertDialog(
+            onDismissRequest = { turnOff = null },
+            title = { Text(w("vm_off_title", lang).replace("{x}", scene), fontWeight = FontWeight.Bold) },
+            text = { Text(w("vm_off_note", lang)) },
+            confirmButton = {
+                Button(onClick = { turnOff = null; act { if (master) setInputMaster(scene, false) else setInputAudio(scene, false) } },
+                    colors = ButtonDefaults.buttonColors(containerColor = RED, contentColor = Color.White)) {
+                    Text(w("vm_off_yes", lang), fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = { TextButton(onClick = { turnOff = null }) { Text(w("cancel", lang)) } },
+            containerColor = CARD, titleContentColor = TEXT, textContentColor = DIM
+        )
+    }
+
     fun choose(scene: String) {
         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         if (scenes.studio) act { setPreview(scene) } else localPreview = scene
@@ -878,6 +949,20 @@ private fun ControlScreen(target: Target, lang: String, onLeave: (String) -> Uni
                     }
                 }
             }
+            // vMix: nothing is heard on the stream
+            masterProblem?.let { why ->
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (stream.active) RED else Color(0xFF4A3A14))
+                        .border(1.dp, if (stream.active) RED else AMBER, RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Text("🔇  " + w("mw_$why", lang), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.weight(1f))
+                    if (why == "muted") Button(onClick = { act { masterAudioOn() } }, modifier = Modifier.padding(start = 8.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp)) { Text(w("mw_turn_on", lang), fontWeight = FontWeight.Bold) }
+                    else if (tab != "audio") TextButton(onClick = { tab = "audio" }) {
+                        Text(w("mw_open", lang), color = Color.White, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
             when (tab) {
                 "switch" -> SwitcherTab(lang, scenes, program, preview, images, big, stream.active,
                     canTake = obs != null && !lost && preview != null && preview != program,
@@ -888,8 +973,12 @@ private fun ControlScreen(target: Target, lang: String, onLeave: (String) -> Uni
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         act { toggleOverlay(ch, s) }
                     },
+                    onSound = ::sound,
                     noPicture = w(if ((obs as? Vmix)?.pictures == false) "no_picture_vmix" else "no_picture", lang))
-                "audio" -> AudioTab(lang, meters, audio)
+                "audio" -> AudioTab(lang, meters, audio, listener, target.kind, scenes.sound, ::sound) {
+                    val o = obs
+                    if (listener.on) listener.stop() else if (o != null) listener.start(o, target.host)
+                }
                 "screens" -> ScreensTab(lang, obs)
                 "help" -> HelpPage(lang, target.kind)
                 "about" -> AboutPage(lang, LocalContext.current as ComponentActivity)
@@ -921,7 +1010,8 @@ private fun ColumnScope.SwitcherTab(lang: String, scenes: SceneList, program: St
                                     onBig: (String) -> Unit, onChoose: (String) -> Unit, onCut: (String) -> Unit,
                                     onTake: () -> Unit, onStudio: () -> Unit,
                                     showStudio: Boolean = true, noPicture: String = w("no_picture", lang),
-                                    onOverlay: (Int, String) -> Unit = { _, _ -> }) {
+                                    onOverlay: (Int, String) -> Unit = { _, _ -> },
+                                    onSound: (String, Boolean, Boolean) -> Unit = { _, _, _ -> }) {
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val programView: @Composable (Modifier) -> Unit = { m ->
         Screen(m, w("program", lang) + (program?.let { "  •  $it" } ?: ""),
@@ -939,7 +1029,8 @@ private fun ColumnScope.SwitcherTab(lang: String, scenes: SceneList, program: St
                     s, images[s], when (s) { program -> RED; preview -> GREEN; else -> EDGE },
                     onTap = { onChoose(s) }, onHold = { onCut(s) },
                     overlays = scenes.overlays?.let { o -> (1..Vmix.OVERLAYS).map { o[it] == s } },
-                    onOverlay = { onOverlay(it, s) })
+                    onOverlay = { onOverlay(it, s) }, sound = scenes.sound?.get(s), lang = lang,
+                    onSound = { master, on -> onSound(s, master, on) })
             }
         }
     }
@@ -965,12 +1056,12 @@ private fun ColumnScope.SwitcherTab(lang: String, scenes: SceneList, program: St
         }
     }
     if (landscape) {
-        Row(Modifier.fillMaxWidth().height(if (scenes.overlays != null) 124.dp else 96.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth().height(if (scenes.overlays != null) 152.dp else 96.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             sceneRow(Modifier.weight(3f).fillMaxHeight())
             takeButton(Modifier.weight(1.2f).fillMaxHeight())
         }
     } else {
-        sceneRow(Modifier.fillMaxWidth().height(if (scenes.overlays != null) 130.dp else 100.dp))
+        sceneRow(Modifier.fillMaxWidth().height(if (scenes.overlays != null) 160.dp else 100.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             if (showStudio) {
                 Text(w(if (scenes.studio) "studio_on" else "studio_off", lang), color = DIM, fontSize = 12.sp,
@@ -986,7 +1077,36 @@ private fun ColumnScope.SwitcherTab(lang: String, scenes: SceneList, program: St
 }
 
 @Composable
-private fun ColumnScope.AudioTab(lang: String, meters: List<Pair<String, Double>>, audio: Map<String, Pair<Boolean, Double>>) {
+private fun ListenCard(lang: String, listener: Listener, kind: String, masterDb: Double, onListen: () -> Unit) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(CARD)
+            .border(1.dp, if (listener.state == "playing") GREEN else EDGE, RoundedCornerShape(10.dp)).padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Button(onClick = onListen, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(
+                containerColor = if (listener.on) RED else GREEN, contentColor = if (listener.on) Color.White else Color.Black)) {
+            Text(if (listener.on) "■  " + w("listen_stop", lang) else "🎧  " + w("listen", lang), fontWeight = FontWeight.Bold)
+        }
+        when (listener.state) {
+            "" -> Text(w("listen_note_$kind", lang), color = DIM, fontSize = 12.sp, lineHeight = 16.sp)
+            "starting" -> Text(w("listen_starting", lang), color = DIM, fontSize = 13.sp)
+            "playing" -> {
+                Meter(listener.left, false)
+                Meter(listener.right, false)
+                val v = listener.verdict
+                // vMix mixes sound but does not play it on the PC: say so instead of "no sound"
+                val key = if (v == "none" && kind == "vmix" && masterDb > -50) "lv_vmix_quiet_pc" else "lv_$v"
+                Text(w(key, lang), fontWeight = FontWeight.SemiBold, fontSize = 14.sp,
+                    color = when (v) { "" -> DIM; "good" -> GREEN; else -> AMBER })
+            }
+            else -> Text(w(listener.state, lang).replace("{x}", Obs.HELPER_URL), color = AMBER, fontSize = 13.sp, lineHeight = 17.sp)
+        }
+    }
+}
+
+@Composable
+private fun ColumnScope.AudioTab(lang: String, meters: List<Pair<String, Double>>, audio: Map<String, Pair<Boolean, Double>>,
+                                 listener: Listener, kind: String, sound: Map<String, Sound>?,
+                                 onSound: (String, Boolean, Boolean) -> Unit, onListen: () -> Unit) {
+    ListenCard(lang, listener, kind, meters.firstOrNull { it.first == "Master" }?.second ?: -100.0, onListen)
     Text(w("audio_title", lang), color = TEXT, fontSize = 20.sp, fontWeight = FontWeight.Bold)
     Text(w("audio_note", lang), color = DIM, fontSize = 12.sp)
     if (meters.isEmpty()) {
@@ -1017,6 +1137,18 @@ private fun ColumnScope.AudioTab(lang: String, meters: List<Pair<String, Double>
                 Spacer(Modifier.height(4.dp))
                 Text(if (db <= -60) w("silent", lang) else String.format(Locale.US, "%.0f dB", db),
                     color = if (db <= -60 && !muted) AMBER else DIM, fontSize = 11.sp)
+                sound?.get(name)?.takeIf { it.has }?.let { s ->
+                    Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        for ((master, on, word) in listOf(
+                            Triple(false, s.on, if (s.on) "vm_audio_on" else "vm_audio_off"),
+                            Triple(true, s.master, if (s.master) "vm_master_on" else "vm_master_off"))) {
+                            Text(w(word, lang), color = if (on) Color.Black else TEXT, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).background(if (on) GREEN else EDGE)
+                                    .clickable { onSound(name, master, !on) }.padding(vertical = 10.dp))
+                        }
+                    }
+                }
             }
         }
     }
@@ -1339,7 +1471,8 @@ private fun Screen(modifier: Modifier, label: String, badge: String, color: Colo
 @Composable
 private fun SceneTile(modifier: Modifier, name: String, image: Bitmap?, color: Color,
                       onTap: () -> Unit, onHold: () -> Unit,
-                      overlays: List<Boolean>? = null, onOverlay: (Int) -> Unit = {}) {
+                      overlays: List<Boolean>? = null, onOverlay: (Int) -> Unit = {},
+                      sound: Sound? = null, lang: String = "en", onSound: (Boolean, Boolean) -> Unit = { _, _ -> }) {
     Column(
         modifier.fillMaxHeight().clip(RoundedCornerShape(9.dp)).background(color).padding(3.dp)
             .pointerInput(name) { detectTapGestures(onTap = { onTap() }, onLongPress = { onHold() }) }
@@ -1363,6 +1496,26 @@ private fun SceneTile(modifier: Modifier, name: String, image: Bitmap?, color: C
                         .background(if (on) AMBER else Color(0xFF05070A)).clickable { onOverlay(i + 1) },
                     contentAlignment = Alignment.Center) {
                     Text("${i + 1}", color = if (on) Color.Black else TEXT, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+        // vMix's Audio button (green = on) and M (its sound goes to Master, the stream)
+        if (sound != null) Row(Modifier.fillMaxWidth().height(30.dp).padding(top = 3.dp)
+                .clip(RoundedCornerShape(5.dp)).background(BG).padding(2.dp),
+                horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            if (!sound.has) Text(w("vm_no_audio", lang), color = DIM, fontSize = 11.sp, textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth())
+            else {
+                Box(Modifier.weight(3f).fillMaxHeight().clip(RoundedCornerShape(4.dp))
+                        .background(if (sound.on) GREEN else Color(0xFF05070A)).clickable { onSound(false, !sound.on) },
+                    contentAlignment = Alignment.Center) {
+                    Text((if (sound.on) "🔊 " else "🔇 ") + w("vm_audio", lang), color = if (sound.on) Color.Black else TEXT,
+                        fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                }
+                Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(4.dp))
+                        .background(if (sound.master) GREEN else Color(0xFF05070A)).clickable { onSound(true, !sound.master) },
+                    contentAlignment = Alignment.Center) {
+                    Text("M", color = if (sound.master) Color.Black else TEXT, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
